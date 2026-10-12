@@ -407,19 +407,25 @@ public class EMFManager {//singleton for data holding and resetting needs
                         //#endif
 
                         case "parrot_shoulder" -> mobNameForFileAndMap.setMapIdAndAddFallbackModel("parrot");
-                        //#if MC>=12111
+                        //#if MC >= 1.21.11
                         //$$ case "camel" -> {
                         //$$     if (currentSpecifiedModelLoading.equals("camel_husk"))
                         //$$         mobNameForFileAndMap.pushNewMainModelAddingOldAsFallback("camel_husk").resetCacheID();
                         //$$ }
                         //#endif
-                        //#if MC>=12109
+                        //#if MC > 26.1
+                        //$$ // No more adult fallback
+                        //$$ case "villager_no_hat" -> mobNameForFileAndMap.setMapIdAndAddFallbackModel("villager").resetCacheID();
+                        //$$ case "villager_baby_no_hat" -> mobNameForFileAndMap.setMapIdAndAddFallbackModel("villager_baby").resetCacheID();
+                        //$$ case "zombie_villager_no_hat" -> mobNameForFileAndMap.setMapIdAndAddFallbackModel("zombie_villager").resetCacheID();
+                        //$$ case "zombie_villager_baby_no_hat" -> mobNameForFileAndMap.setMapIdAndAddFallbackModel("zombie_villager_baby").resetCacheID();
+                        //#elseif MC >= 1.21.9
                         case "villager_no_hat" -> mobNameForFileAndMap.setMapIdAndAddFallbackModel("villager").resetCacheID();
                         case "villager_baby_no_hat" -> mobNameForFileAndMap.setMapIdAndAddFallbackModel("villager_baby").addFallbackModel("villager").resetCacheID();
                         case "zombie_villager_no_hat" -> mobNameForFileAndMap.setMapIdAndAddFallbackModel("zombie_villager").resetCacheID();
                         case "zombie_villager_baby_no_hat" -> mobNameForFileAndMap.setMapIdAndAddFallbackModel("zombie_villager_baby").addFallbackModel("zombie_villager").resetCacheID();
                         //#endif
-                        //#if MC >= 12105
+                        //#if MC >= 1.21.5
                         case "cow" -> mobNameForFileAndMap.pushNewMainModelAddingOldAsFallback("temperate_cow");
                         case "chicken" -> mobNameForFileAndMap.pushNewMainModelAddingOldAsFallback("temperate_chicken");
                         case "pig" -> mobNameForFileAndMap.pushNewMainModelAddingOldAsFallback("temperate_pig");
