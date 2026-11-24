@@ -55,22 +55,28 @@ public class NBTMethod extends MathMethod {
     @SuppressWarnings("unused")
     public static boolean nbtMethodStatic(String nbtKey, String nbtQuery) throws EMFMathException {
         // not very efficient :(
+        var state = EMFState.state();
+        if (state == null) return false;
 
-        NBTProperty propertyTester = CACHE.computeIfAbsent(nbtKey+"_"+nbtQuery, (k)->{
+        var key = nbtKey + "_" + nbtQuery;
+
+        NBTProperty propertyTester  = CACHE.get(key);
+        if (propertyTester == null) {
+            // ETF needs this context
             Properties properties = new Properties();
             properties.setProperty("nbt.1." + nbtKey, nbtQuery);
-            var v = NBTProperty.getPropertyOrNull(properties, 1);
-            if (v == null){
-                EMFUtils.logError("nbt() animation function did not parse: nbt("+nbtKey+" "+nbtQuery+"), please check your syntax.");
-                return NULL;
+
+            propertyTester = NBTProperty.getPropertyOrNull(properties, 1);
+            if (propertyTester == null){
+                EMFUtils.logError("nbt() animation function did not parse: nbt(" + nbtKey + " " + nbtQuery + "), please check your syntax.");
+                propertyTester = NULL;
             }
-            return v;
-        });
+            CACHE.put(key, propertyTester);
+        }
 
-        if (propertyTester == NULL || EMFState.state() == null) return false;
+        if (propertyTester == NULL) return false;
 
-        var v = propertyTester.testEntity(EMFState.state(), false);
-        return v;
+        return propertyTester.testEntity(state, false);
 
     }
 

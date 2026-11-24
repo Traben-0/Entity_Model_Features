@@ -129,6 +129,7 @@ public class EMFModelPartVanilla extends EMFModelPartWithState {
             if (part instanceof EMFModelPartVanilla vanilla && !vanilla.isOptiFinePartSpecified)
                 vanilla.setHideInTheseStates(variant);
         });
+        allKnownStateVariants.put(variant, allKnownStateVariants.getOrDefault(variant, allKnownStateVariants.get(0)).copyEmpty());
     }
 
     @Override

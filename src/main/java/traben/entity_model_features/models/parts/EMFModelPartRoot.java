@@ -202,9 +202,11 @@ public class EMFModelPartRoot extends EMFModelPartVanilla {
             thisPart.textureOverride = rootTextureOverride;
 
             Map<String, ModelPart> children = new HashMap<>(thisPart.vanillaChildren);
+            boolean found = false;
             for (Map.Entry<String, EMFModelPartCustom> newPartEntry : newEmfParts.entrySet()) {
                 EMFModelPartCustom newPart = newPartEntry.getValue();
                 if (vanillaEntry.getKey().equals(newPart.partToBeAttached)) {
+                    found = true;
                     if (EMF.config().getConfig().logModelCreationData)
                         EMFUtils.log(" > > > EMF custom part attached: " + newPartEntry.getKey());
                     if (!newPart.attach) {
@@ -218,7 +220,7 @@ public class EMFModelPartRoot extends EMFModelPartVanilla {
                 }
             }
             thisPart.children = children;
-            thisPart.allKnownStateVariants.put(variant, thisPart.getCurrentState());
+            thisPart.allKnownStateVariants.put(variant, found ? thisPart.getCurrentState() : thisPart.getCurrentState().copyEmpty());
 
         }
         allKnownStateVariants.putIfAbsent(variant, allKnownStateVariants.get(0).copy());

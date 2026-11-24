@@ -22,7 +22,7 @@ public abstract class EMFModelPartWithState extends EMFModelPart {
             var val = super.get(k);
             if (val == null) {
                 EMFUtils.logWarn("EMFModelState variant with key " + k + " does not exist in part [" + toStringShort() + "], returning copy of 0. State is :" + EMFState.state());
-                val = get(0).copy();
+                val = get(0).copyEmpty();
                 put((Integer) k, val);
             }
             return val;
@@ -168,18 +168,22 @@ public abstract class EMFModelPartWithState extends EMFModelPart {
     {
 
         public EMFModelState copyWithoutTexture() {
-            return copy(visible(), false);
+            return copy(visible(), false, false);
         }
 
         public EMFModelState copy() {
-             return copy(visible(), true);
+             return copy(visible(), true, false);
+        }
+
+        public EMFModelState copyEmpty() {
+            return copy(visible(), true, true);
         }
 
         public EMFModelState copy(boolean visibleOverride) {
-            return copy(visibleOverride, true);
+            return copy(visibleOverride, true, false);
         }
 
-        public EMFModelState copy(boolean visibleOverride, boolean keepTexture) {
+        public EMFModelState copy(boolean visibleOverride, boolean keepTexture, boolean empty) {
             PartPose trans = defaultTransform();
             return new EMFModelState(
                     //#if MC >= 12102
@@ -187,7 +191,7 @@ public abstract class EMFModelPartWithState extends EMFModelPart {
                     //#else
                     //$$ PartPose.offsetAndRotation(trans.x, trans.y, trans.z, trans.xRot, trans.yRot, trans.zRot),
                     //#endif
-                    new ArrayList<>(cuboids()),
+                    empty ? new ArrayList<>() : new ArrayList<>(cuboids()),
                     new HashMap<>(variantChildren()),
                     //#if MC < 12102
                     //$$ xScale(),
@@ -196,7 +200,7 @@ public abstract class EMFModelPartWithState extends EMFModelPart {
                     //#endif
 
                     visibleOverride,
-                    hidden(),
+                    !empty && hidden(),
                     keepTexture ? texture() : null
             );
         }
