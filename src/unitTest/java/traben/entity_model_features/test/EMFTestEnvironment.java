@@ -4,6 +4,7 @@ package traben.entity_model_features.test;
 
 import net.minecraft.SharedConstants;
 import net.minecraft.server.Bootstrap;
+import org.apache.logging.log4j.ThreadContext;
 import traben.entity_model_features.models.animation.AnimSetupContext;
 import traben.entity_model_features.models.animation.math.expression_tree.MathValue;
 import traben.entity_model_features.models.animation.math.variables.VariableRegistry;
@@ -11,6 +12,7 @@ import traben.entity_model_features.models.animation.math.variables.VariableRegi
 import java.lang.reflect.Field;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.function.Supplier;
 
 /**
  * Sets up just enough of the game for the animation math to run in a plain JUnit JVM:
@@ -64,6 +66,19 @@ public final class EMFTestEnvironment {
         var context = new AnimSetupContext("emf_test_model", null, null);
         context.animKey = "emf_test_anim";
         return context;
+    }
+
+    /**
+     * Runs {@code action} with logging muted, for tests that expect EMF to log errors, such as parsing invalid expressions.
+     * The thread context key is denied by {@code log4j2-test.xml}, so errors logged anywhere else still show.
+     */
+    public static <T> T expectingErrors(Supplier<T> action) {
+        ThreadContext.put("emf_expected_errors", "true");
+        try {
+            return action.get();
+        } finally {
+            ThreadContext.remove("emf_expected_errors");
+        }
     }
 
     public static boolean isTrue(float value) {
