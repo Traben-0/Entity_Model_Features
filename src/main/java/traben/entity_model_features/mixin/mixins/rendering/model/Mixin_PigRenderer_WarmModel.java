@@ -17,7 +17,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import traben.entity_model_features.EMF;
-import traben.entity_model_features.EMFManager;
+import traben.entity_model_features.models.EMFModelHandler;
 
 import traben.entity_model_features.utils.EMFUtils;
 import traben.entity_texture_features.features.state.HoldsETFRenderState;
@@ -47,18 +47,18 @@ public abstract class Mixin_PigRenderer_WarmModel extends MobRenderer<Pig, PigRe
         if (EMF.testForForgeLoadingError()) return;
 
         //#if MC >= 26.1
-        //$$ coldBabyModel = new net.minecraft.client.model.animal.pig.BabyPigModel(EMFManager.getInstance().injectIntoModelRootGetter(emf$cold_baby,
+        //$$ coldBabyModel = new net.minecraft.client.model.animal.pig.BabyPigModel(EMFModelHandler.getInstance().injectIntoModelRootGetter(emf$cold_baby,
         //$$         net.minecraft.client.model.animal.pig.BabyPigModel.createBodyLayer(CubeDeformation.NONE).bakeRoot()));
         //#endif
 
         models = new AdultAndBabyModelPair<>(
-                new PigModel(EMFManager.getInstance().injectIntoModelRootGetter(emf$warm,
+                new PigModel(EMFModelHandler.getInstance().injectIntoModelRootGetter(emf$warm,
                         PigModel.createBodyLayer(CubeDeformation.NONE).bakeRoot())),
                 //#if MC >= 26.1
-                //$$ new net.minecraft.client.model.animal.pig.BabyPigModel(EMFManager.getInstance().injectIntoModelRootGetter(emf$warm_baby,
+                //$$ new net.minecraft.client.model.animal.pig.BabyPigModel(EMFModelHandler.getInstance().injectIntoModelRootGetter(emf$warm_baby,
                 //$$         net.minecraft.client.model.animal.pig.BabyPigModel.createBodyLayer(CubeDeformation.NONE).bakeRoot()))
                 //#else
-                new PigModel(EMFManager.getInstance().injectIntoModelRootGetter(emf$warm_baby,
+                new PigModel(EMFModelHandler.getInstance().injectIntoModelRootGetter(emf$warm_baby,
                         PigModel.createBodyLayer(CubeDeformation.NONE).apply(PigModel.BABY_TRANSFORMER).bakeRoot()))
                 //#endif
         );

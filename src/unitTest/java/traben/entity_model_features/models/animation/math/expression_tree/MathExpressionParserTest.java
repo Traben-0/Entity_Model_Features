@@ -35,6 +35,11 @@ class MathExpressionParserTest {
         return MathExpressionParser.getOptimizedExpression(expression, false, EMFTestEnvironment.context());
     }
 
+    /** Parses an expression expected to fail, without logging the expected parse errors. */
+    private static MathComponent parseInvalid(String expression) {
+        return EMFTestEnvironment.expectingErrors(() -> parse(expression));
+    }
+
     private static MathComponent parseValid(String expression) {
         var result = parse(expression);
         assertNotSame(NULL_EXPRESSION, result, () -> "expression [" + expression + "] failed to parse");
@@ -80,7 +85,7 @@ class MathExpressionParserTest {
         })
         void evaluates(String expression, float expected) {
             if (Float.isNaN(expected)) {
-                assertSame(NULL_EXPRESSION, parse(expression));
+                assertSame(NULL_EXPRESSION, parseInvalid(expression));
             } else {
                 assertEquals(expected, eval(expression), DELTA);
             }
@@ -383,7 +388,7 @@ class MathExpressionParserTest {
         @Test
         void leadingDotRejectedWhenEnforced() {
             EMF.config().getConfig().enforceOptiFineAnimSyntaxLimits = true;
-            assertSame(NULL_EXPRESSION, parse(".5+1"));
+            assertSame(NULL_EXPRESSION, parseInvalid(".5+1"));
         }
 
         @Test
@@ -395,8 +400,8 @@ class MathExpressionParserTest {
         @Test
         void variableStartingWithDigitOrUnderscoreRejectedWhenEnforced() {
             EMF.config().getConfig().enforceOptiFineAnimSyntaxLimits = true;
-            assertSame(NULL_EXPRESSION, parse("1abc+1"));
-            assertSame(NULL_EXPRESSION, parse("_abc+1"));
+            assertSame(NULL_EXPRESSION, parseInvalid("1abc+1"));
+            assertSame(NULL_EXPRESSION, parseInvalid("_abc+1"));
         }
     }
 
@@ -421,7 +426,7 @@ class MathExpressionParserTest {
                 "1=>2",
         })
         void returnNullExpression(String expression) {
-            assertSame(NULL_EXPRESSION, parse(expression));
+            assertSame(NULL_EXPRESSION, parseInvalid(expression));
         }
     }
 }

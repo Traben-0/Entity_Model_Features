@@ -20,7 +20,7 @@ import traben.entity_model_features.models.animation.state.EMFState;
 //$$ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 //$$ import traben.entity_model_features.EMF;
 //$$ import traben.entity_model_features.models.parts.EMFModelPartRoot;
-//$$ import traben.entity_model_features.EMFManager;
+//$$ import traben.entity_model_features.models.EMFModelHandler;
 //$$ import traben.entity_model_features.utils.EMFEntity;
 //$$ import traben.entity_model_features.utils.EMFUtils;
 //$$
@@ -42,7 +42,7 @@ public abstract class MixinCapeModels {
 //$$         if (EMF.testForForgeLoadingError()) return;
 //$$
 //$$         var layer = new ModelLayerLocation(EMFUtils.res("minecraft", "player"), "cape");
-//$$         ModelPart capeModel = EMFManager.getInstance().injectIntoModelRootGetter(layer, PlayerModel.createMesh(CubeDeformation.NONE,false).getRoot().bake(64,64));
+//$$         ModelPart capeModel = EMFModelHandler.getInstance().injectIntoModelRootGetter(layer, PlayerModel.createMesh(CubeDeformation.NONE,false).getRoot().bake(64,64));
 //$$
 //$$         //separate cape model, if it has a custom jem model
 //$$         if (capeModel instanceof EMFModelPartRoot && capeModel.hasChild("cloak")) {

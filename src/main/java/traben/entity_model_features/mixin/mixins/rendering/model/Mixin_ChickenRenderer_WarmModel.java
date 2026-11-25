@@ -17,7 +17,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import traben.entity_model_features.EMF;
-import traben.entity_model_features.EMFManager;
+import traben.entity_model_features.models.EMFModelHandler;
 import traben.entity_model_features.utils.EMFUtils;
 import traben.entity_texture_features.features.state.HoldsETFRenderState;
 
@@ -45,20 +45,20 @@ public abstract class Mixin_ChickenRenderer_WarmModel extends MobRenderer<Chicke
         if (EMF.testForForgeLoadingError()) return;
 
         //#if MC >= 26.1
-        //$$ coldBabyModel = new net.minecraft.client.model.animal.chicken.BabyChickenModel(EMFManager.getInstance().injectIntoModelRootGetter(emf$cold_baby,
+        //$$ coldBabyModel = new net.minecraft.client.model.animal.chicken.BabyChickenModel(EMFModelHandler.getInstance().injectIntoModelRootGetter(emf$cold_baby,
         //$$         net.minecraft.client.model.animal.chicken.BabyChickenModel.createBodyLayer().bakeRoot()));
         //#endif
 
         models = new AdultAndBabyModelPair<>(
                 //#if MC >= 26.1
-                //$$ new net.minecraft.client.model.animal.chicken.AdultChickenModel(EMFManager.getInstance().injectIntoModelRootGetter(emf$warm,
+                //$$ new net.minecraft.client.model.animal.chicken.AdultChickenModel(EMFModelHandler.getInstance().injectIntoModelRootGetter(emf$warm,
                 //$$         net.minecraft.client.model.animal.chicken.AdultChickenModel.createBodyLayer().bakeRoot())),
-                //$$ new net.minecraft.client.model.animal.chicken.BabyChickenModel(EMFManager.getInstance().injectIntoModelRootGetter(emf$warm_baby,
+                //$$ new net.minecraft.client.model.animal.chicken.BabyChickenModel(EMFModelHandler.getInstance().injectIntoModelRootGetter(emf$warm_baby,
                 //$$         net.minecraft.client.model.animal.chicken.BabyChickenModel.createBodyLayer().bakeRoot()))
                 //#else
-                new ChickenModel(EMFManager.getInstance().injectIntoModelRootGetter(emf$warm,
+                new ChickenModel(EMFModelHandler.getInstance().injectIntoModelRootGetter(emf$warm,
                         ChickenModel.createBodyLayer().bakeRoot())),
-                new ChickenModel(EMFManager.getInstance().injectIntoModelRootGetter(emf$warm_baby,
+                new ChickenModel(EMFModelHandler.getInstance().injectIntoModelRootGetter(emf$warm_baby,
                         ChickenModel.createBodyLayer().apply(ChickenModel.BABY_TRANSFORMER).bakeRoot()))
                 //#endif
         );

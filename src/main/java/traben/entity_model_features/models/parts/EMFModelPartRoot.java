@@ -19,6 +19,7 @@ import traben.entity_model_features.models.jem_objects.EMFPartData;
 import traben.entity_model_features.utils.EMFAnimationPauseHandler;
 import traben.entity_model_features.utils.EMFDirectoryHandler;
 import traben.entity_model_features.EMFManager;
+import traben.entity_model_features.models.EMFModelHandler;
 import traben.entity_model_features.utils.EMFResourceCaching;
 import traben.entity_model_features.utils.EMFUtils;
 import traben.entity_model_features.models.EMFModel_ID;
@@ -28,7 +29,7 @@ import traben.entity_texture_features.features.property_reading.PropertiesRandom
 import java.util.*;
 import java.util.function.Consumer;
 
-import static traben.entity_model_features.EMFManager.getJemDataWithDirectory;
+import static traben.entity_model_features.models.EMFModelHandler.getJemDataWithDirectory;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import traben.entity_texture_features.utils.ETFLruCache;
@@ -299,7 +300,7 @@ public class EMFModelPartRoot extends EMFModelPartVanilla {
 
                         if (jemDataVariant != null) {
                             addAndSetVariantOfJem(jemDataVariant, variant);
-                            EMFManager.getInstance().setupAnimationsFromJemToModel(jemDataVariant, this, variant);
+                            EMFModelHandler.getInstance().setupAnimationsFromJemToModel(jemDataVariant, this, variant);
                             containsCustomModel = true;
                         } else {
                             //make this variant map to 1

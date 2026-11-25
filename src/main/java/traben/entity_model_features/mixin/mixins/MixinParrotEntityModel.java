@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import traben.entity_model_features.EMF;
-import traben.entity_model_features.EMFManager;
+import traben.entity_model_features.models.EMFModelHandler;
 import traben.entity_model_features.models.animation.state.EMFState;
 
 import net.minecraft.client.renderer.entity.layers.ParrotOnShoulderLayer;
@@ -29,7 +29,7 @@ public class MixinParrotEntityModel {
     private ModelPart emf$injectParrotShoulderLayer(ModelPart original) {
         if (EMF.testForForgeLoadingError()) return original;
 
-        return EMFManager.getInstance().injectIntoModelRootGetter(emf$parrot_shoulder, ParrotModel.createBodyLayer().bakeRoot());
+        return EMFModelHandler.getInstance().injectIntoModelRootGetter(emf$parrot_shoulder, ParrotModel.createBodyLayer().bakeRoot());
     }
 
 

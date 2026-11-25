@@ -7,7 +7,7 @@ import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import traben.entity_model_features.EMF;
-import traben.entity_model_features.EMFManager;
+import traben.entity_model_features.models.EMFModelHandler;
 import traben.entity_model_features.models.parts.EMFModelPartRoot;
 import traben.entity_model_features.models.jem_objects.EMFPartData;
 
@@ -68,7 +68,7 @@ public class EMFUtils {
 //        part.setPivot(0,2.5f,-7);
 //        part.setDefaultTransform(part.getTransform());
 
-        ModelPart possiblyEMF = EMFManager.getInstance().injectIntoModelRootGetter(layer, part);
+        ModelPart possiblyEMF = EMFModelHandler.getInstance().injectIntoModelRootGetter(layer, part);
         if (possiblyEMF instanceof EMFModelPartRoot) {
             return (EMFModelPartRoot) possiblyEMF;
         }

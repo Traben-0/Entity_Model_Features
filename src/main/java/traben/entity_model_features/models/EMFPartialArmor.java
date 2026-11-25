@@ -39,15 +39,15 @@ public class EMFPartialArmor {
     //$$         var outer = LayerDefinition.create(HumanoidArmorModel.createBodyLayer(new CubeDeformation(1.0F)), 64, 32).bakeRoot();
     //$$         var inner = LayerDefinition.create(HumanoidArmorModel.createBodyLayer(new CubeDeformation(0.5F)), 64, 32).bakeRoot();
     //$$
-    //$$         var possibleHelm = EMFManager.getInstance().injectIntoModelRootGetter(helmLoc, outer);
-    //$$         var possibleChest = EMFManager.getInstance().injectIntoModelRootGetter(chestLoc, outer);
-    //$$         var possibleLeg = EMFManager.getInstance().injectIntoModelRootGetter(legLoc, inner);
-    //$$         var possibleBoot = EMFManager.getInstance().injectIntoModelRootGetter(bootLoc, outer);
+    //$$         var possibleHelm = EMFModelHandler.getInstance().injectIntoModelRootGetter(helmLoc, outer);
+    //$$         var possibleChest = EMFModelHandler.getInstance().injectIntoModelRootGetter(chestLoc, outer);
+    //$$         var possibleLeg = EMFModelHandler.getInstance().injectIntoModelRootGetter(legLoc, inner);
+    //$$         var possibleBoot = EMFModelHandler.getInstance().injectIntoModelRootGetter(bootLoc, outer);
     //$$
-    //$$         var possibleHelm_baby = EMFManager.getInstance().injectIntoModelRootGetter(helmLoc_baby, outer);
-    //$$         var possibleChest_baby = EMFManager.getInstance().injectIntoModelRootGetter(chestLoc_baby, outer);
-    //$$         var possibleLeg_baby = EMFManager.getInstance().injectIntoModelRootGetter(legLoc_baby, inner);
-    //$$         var possibleBoot_baby = EMFManager.getInstance().injectIntoModelRootGetter(bootLoc_baby, outer);
+    //$$         var possibleHelm_baby = EMFModelHandler.getInstance().injectIntoModelRootGetter(helmLoc_baby, outer);
+    //$$         var possibleChest_baby = EMFModelHandler.getInstance().injectIntoModelRootGetter(chestLoc_baby, outer);
+    //$$         var possibleLeg_baby = EMFModelHandler.getInstance().injectIntoModelRootGetter(legLoc_baby, inner);
+    //$$         var possibleBoot_baby = EMFModelHandler.getInstance().injectIntoModelRootGetter(bootLoc_baby, outer);
     //$$
     //$$         if (possibleHelm instanceof EMFModelPartRoot) {
     //$$             helmetModel = possibleHelm;

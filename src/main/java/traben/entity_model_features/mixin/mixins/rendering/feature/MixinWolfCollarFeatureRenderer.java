@@ -26,7 +26,7 @@ import traben.entity_model_features.mixin.mixins.accessor.AgeableMobRendererAcce
 import traben.entity_model_features.models.parts.EMFModelPart;
 import traben.entity_model_features.models.parts.EMFModelPartRoot;
 import traben.entity_model_features.models.IEMFModel;
-import traben.entity_model_features.EMFManager;
+import traben.entity_model_features.models.EMFModelHandler;
 import traben.entity_model_features.utils.EMFUtils;
 import traben.entity_model_features.utils.IEMFWolfCollarHolder;
 
@@ -50,7 +50,7 @@ WolfRenderState, WolfModel
     private void setEmf$Model(RenderLayerParent<?, ?> featureRendererContext, CallbackInfo ci) {
         if (EMF.testForForgeLoadingError()) return;
 
-        ModelPart collarModel = EMFManager.getInstance().injectIntoModelRootGetter(emf$collar_layer,
+        ModelPart collarModel = EMFModelHandler.getInstance().injectIntoModelRootGetter(emf$collar_layer,
                 //#if MC >= 26.1
                 //$$ net.minecraft.client.model.animal.wolf.AdultWolfModel.createBodyLayer(CubeDeformation.NONE).getRoot().bake(64, 32)
                 //#else
@@ -89,7 +89,7 @@ WolfRenderState, WolfModel
 
 
         //#if MC >= 12102
-        ModelPart collarModelBaby = EMFManager.getInstance().injectIntoModelRootGetter(emf$collar_layer_baby,
+        ModelPart collarModelBaby = EMFModelHandler.getInstance().injectIntoModelRootGetter(emf$collar_layer_baby,
                 //#if MC >= 26.1
                 //$$ net.minecraft.client.model.animal.wolf.BabyWolfModel.createBodyLayer().bakeRoot()
                 //#else
@@ -102,7 +102,7 @@ WolfRenderState, WolfModel
         //separate the collar model, if it has a custom jem model or the base wolf has a custom jem model
         if (collarModelBaby instanceof EMFModelPartRoot
                 || // base model is custom
-                EMFManager.getInstance().injectIntoModelRootGetter(new ModelLayerLocation(EMFUtils.res("minecraft", "wolf_baby"), "main"),
+                EMFModelHandler.getInstance().injectIntoModelRootGetter(new ModelLayerLocation(EMFUtils.res("minecraft", "wolf_baby"), "main"),
                         //#if MC >= 26.1
                         //$$ net.minecraft.client.model.animal.wolf.BabyWolfModel.createBodyLayer().bakeRoot()
                         //#else

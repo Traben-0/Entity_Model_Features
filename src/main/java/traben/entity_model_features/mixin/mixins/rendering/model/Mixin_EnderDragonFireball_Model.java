@@ -19,7 +19,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import traben.entity_model_features.EMF;
-import traben.entity_model_features.EMFManager;
+import traben.entity_model_features.models.EMFModelHandler;
 import traben.entity_model_features.models.parts.EMFModelPartRoot;
 import traben.entity_model_features.utils.EMFUtils;
 
@@ -48,7 +48,7 @@ public abstract class Mixin_EnderDragonFireball_Model {
     private void emf$createModel(EntityRendererProvider.Context context, CallbackInfo ci) {
         if (EMF.testForForgeLoadingError()) return;
 
-        var possibleModel = EMFManager.getInstance().injectIntoModelRootGetter(emf$fireball,
+        var possibleModel = EMFModelHandler.getInstance().injectIntoModelRootGetter(emf$fireball,
                 new ModelPart(List.of(),
                         Map.of("fireball", new ModelPart(List.of(), Map.of()))));
 

@@ -1,11 +1,11 @@
 package traben.entity_model_features.models.animation;
 
 import org.jetbrains.annotations.Nullable;
-import traben.entity_model_features.EMFManager;
 import traben.entity_model_features.models.animation.math.expression_tree.OldEMFAnimationHandler;
 import traben.entity_model_features.models.parts.EMFModelPart;
 
 import java.util.HashMap;
+import java.util.Map;
 
 public class AnimSetupContext implements AutoCloseable {
 
@@ -31,7 +31,7 @@ public class AnimSetupContext implements AutoCloseable {
         if (hierarchicalIdResults.containsKey(hierarchId)) {
             return hierarchicalIdResults.get(hierarchId);
         }
-        EMFModelPart part = EMFManager.getModelFromHierarchicalId(hierarchId, allPartsBySingleAndFullHeirachicalId);
+        EMFModelPart part = getModelFromHierarchicalId(hierarchId, allPartsBySingleAndFullHeirachicalId);
         hierarchicalIdResults.put(hierarchId, part);
         return part;
     }
@@ -41,5 +41,41 @@ public class AnimSetupContext implements AutoCloseable {
         oldAnimationHandler = null;
         allPartsBySingleAndFullHeirachicalId = null;
         hierarchicalIdResults.clear();
+    }
+
+    private static EMFModelPart getModelFromHierarchicalId(String hierarchId, Map<String, EMFModelPart> map) {
+        if (hierarchId == null || hierarchId.isBlank()) return null;
+
+        EMFModelPart part = map.get(hierarchId);
+        if (part == null) part = map.get("EMF_" + hierarchId);
+        if (part != null) return part;
+
+        //must search for hierarchical declaration
+        final String idSuffix = ":" + hierarchId;
+        final String emfIdSuffix = ":EMF_" + hierarchId;
+        final String[] parts = hierarchId.split(":");
+        final String last = parts[parts.length - 1];
+        final String lastSuffix = ":" + last;
+        final String emfLastSuffix = ":EMF_" + last;
+        for (Map.Entry<String, EMFModelPart> entry : map.entrySet()) {
+            String key = entry.getKey();
+            if (key.endsWith(idSuffix) || key.endsWith(emfIdSuffix)) {
+                return entry.getValue();
+            }
+            if ((key.equals(last) || key.endsWith(lastSuffix) || key.endsWith(emfLastSuffix))
+                    && allPartsContainedIn(key, parts)) {
+                return entry.getValue();
+            }
+        }
+        //all possible occurances should be accounted for above must be null
+        //EMFUtils.logWarn("NULL animation hierachy id result of: " + hierarchId + "\n in " + map);
+        return null;
+    }
+
+    private static boolean allPartsContainedIn(final String key, final String[] parts) {
+        for (String part : parts) {
+            if (!key.contains(part) && !key.contains("EMF_" + part)) return false;
+        }
+        return true;
     }
 }
