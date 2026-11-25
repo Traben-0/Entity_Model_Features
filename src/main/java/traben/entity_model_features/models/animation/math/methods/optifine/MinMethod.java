@@ -23,10 +23,7 @@ public class MinMethod extends MathMethod {
         setSupplierAndOptimize(() -> {
             float min = initial.getResult();
             for (MathComponent parsedArg : theRest) {
-                float val = parsedArg.getResult();
-                if (val < min) {
-                    min = val;
-                }
+                min = Math.min(min, parsedArg.getResult());
             }
             return min;
         }, parsedArgs);

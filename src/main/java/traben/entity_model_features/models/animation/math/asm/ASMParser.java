@@ -14,8 +14,6 @@ import traben.entity_model_features.utils.EMFUtils;
 
 import java.io.PrintWriter;
 import java.io.StringWriter;
-import java.lang.invoke.MethodHandles;
-import java.lang.invoke.MethodType;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -114,8 +112,8 @@ public class ASMParser {
             var cw = setupClass(className);
 
             var mv = cw.visitMethod(
-                    ACC_PUBLIC | ACC_STATIC,
-                    "eval",
+                    ACC_PUBLIC,
+                    "execute",
                     "([F[Z)V",
                     null,
                     null
@@ -136,15 +134,17 @@ public class ASMParser {
                     chunks.add(chunk);
                 }
                 varNames.scope(line.isBoolean);
+                line.asmIndex = varNames.asmPrepareStore(chunk, line.animKey); // Push array and index
                 oldAnim.asmVisit(chunk, varNames); // Leaves result on stack
-                line.asmIndex = varNames.asmStoreVar(chunk, line.animKey); // Store result and empty stack
+                varNames.asmCompleteStore(chunk); // Store result and empty stack
                 varNames.scopePop();
                 varNames.verifyEndOfParse();
             }
 
             for (var c : chunks) {
-                mv.visitVarInsn(ALOAD, 0);
+                // `this` is now ALOAD 0
                 mv.visitVarInsn(ALOAD, 1);
+                mv.visitVarInsn(ALOAD, 2);
                 mv.visitMethodInsn(INVOKESTATIC, internalName, c.name, c.desc, false);
                 c.visitInsn(RETURN);
                 c.visitMaxs(0, 0);
@@ -169,17 +169,11 @@ public class ASMParser {
 
             var clazz = loader.define();
 
-            var lookup = MethodHandles.lookup();
-
-            var mh = lookup.findStatic(
-                    clazz,
-                    "eval",
-                    MethodType.methodType(void.class, float[].class, boolean[].class)
-            );
+            var executor = (ASMExecutor) clazz.getConstructor().newInstance();
 
             return (f, b) -> {
                 try {
-                    mh.invokeExact(f, b);
+                    executor.execute(f, b);
                 } catch (Throwable e) {
                     EMFUtils.logError(" Math error: " + e.getMessage());
                     e.printStackTrace();
@@ -198,7 +192,8 @@ public class ASMParser {
 
         var cw = new ClassWriter(ClassWriter.COMPUTE_FRAMES | ClassWriter.COMPUTE_MAXS);
 
-        cw.visit(V17, ACC_PUBLIC | ACC_SUPER, internal, null, "java/lang/Object", null);
+        cw.visit(V17, ACC_PUBLIC | ACC_SUPER | ACC_FINAL, internal, null, "java/lang/Object",
+                new String[]{Type.getInternalName(ASMExecutor.class)});
 
         // constructor
         var mv0 = cw.visitMethod(ACC_PUBLIC, "<init>", "()V", null, null);

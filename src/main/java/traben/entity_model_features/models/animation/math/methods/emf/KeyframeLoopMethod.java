@@ -12,6 +12,7 @@ import java.util.List;
 
 import net.minecraft.util.Mth;
 import traben.entity_model_features.models.animation.math.asm.ASMVariableHandler;
+import traben.entity_model_features.models.animation.math.asm.ASMHelper;
 
 import static org.objectweb.asm.Opcodes.DUP;
 import static org.objectweb.asm.Opcodes.FASTORE;
@@ -99,8 +100,8 @@ public class KeyframeLoopMethod extends MathMethod {
         // ---- push deltaRaw first ----
         parsedArgs.get(0).asmVisit(mv, vars); // -> float
 
-        // ---- create float[size] ----
-        mv.visitLdcInsn(size);
+        // ---- create float[frameCount], arg 0 is the delta so frames are args 1.. ----
+        ASMHelper.pushInt(mv, size - 1);
         mv.visitIntInsn(NEWARRAY, T_FLOAT);
         // stack: float[]
 
@@ -108,7 +109,7 @@ public class KeyframeLoopMethod extends MathMethod {
         for (int i = 1; i < size; i++) {
 
             mv.visitInsn(DUP); // arrayref
-            mv.visitLdcInsn(i); // index
+            ASMHelper.pushInt(mv, i - 1); // index
 
             // push value
             parsedArgs.get(i).asmVisit(mv, vars); // float

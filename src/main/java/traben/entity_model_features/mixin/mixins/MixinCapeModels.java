@@ -34,7 +34,7 @@ import traben.entity_model_features.models.animation.state.EMFState;
 public abstract class MixinCapeModels {
     // unneeded now
 //#if MC < 12102
-//$$   @Unique
+//$$     @Unique
 //$$     private ModelPart emf$capeModelPart = null;
 //$$
 //$$     @Inject(method = "<init>", at = @At("TAIL"))

@@ -9,8 +9,9 @@ import traben.entity_model_features.utils.EMFUtils;
 
 
 import java.util.ArrayList;
-import java.util.Iterator;
+import java.util.EnumSet;
 import java.util.List;
+import java.util.Set;
 
 public class MathExpressionParser {
 
@@ -21,10 +22,13 @@ public class MathExpressionParser {
             return super.getResult();
         }
     };
-    private static final List<MathOperator> BOOLEAN_COMPARATOR_ACTIONS = List.of(MathOperator.EQUALS, MathOperator.SMALLER_THAN_OR_EQUALS, MathOperator.SMALLER_THAN, MathOperator.LARGER_THAN_OR_EQUALS, MathOperator.LARGER_THAN, MathOperator.NOT_EQUALS);
-    private static final List<MathOperator> BOOLEAN_LOGICAL_ACTIONS = List.of(MathOperator.AND, MathOperator.OR);
-    private static final List<MathOperator> MULTIPLICATION_ACTIONS = List.of(MathOperator.MULTIPLY, MathOperator.DIVIDE, MathOperator.DIVISION_REMAINDER);
-    private static final List<MathOperator> ADDITION_ACTIONS = List.of(MathOperator.ADD, MathOperator.SUBTRACT);
+    // Order of operations, highest precedence first. Each pass folds its operators left to right into binary components.
+    private static final Set<MathOperator> MULTIPLICATION_ACTIONS = EnumSet.of(MathOperator.MULTIPLY, MathOperator.DIVIDE, MathOperator.DIVISION_REMAINDER);
+    private static final Set<MathOperator> ADDITION_ACTIONS = EnumSet.of(MathOperator.ADD, MathOperator.SUBTRACT);
+    private static final Set<MathOperator> BOOLEAN_COMPARATOR_ACTIONS = EnumSet.of(MathOperator.EQUALS, MathOperator.SMALLER_THAN_OR_EQUALS, MathOperator.SMALLER_THAN, MathOperator.LARGER_THAN_OR_EQUALS, MathOperator.LARGER_THAN, MathOperator.NOT_EQUALS);
+    private static final Set<MathOperator> BOOLEAN_LOGICAL_ACTIONS = EnumSet.of(MathOperator.AND, MathOperator.OR);
+    private static final List<Set<MathOperator>> PRECEDENCE_PASSES = List.of(MULTIPLICATION_ACTIONS, ADDITION_ACTIONS, BOOLEAN_COMPARATOR_ACTIONS, BOOLEAN_LOGICAL_ACTIONS);
+
     private final String originalExpression;
     private final boolean wasInvertedBooleanExpression;
     private final boolean isNegative;
@@ -40,21 +44,19 @@ public class MathExpressionParser {
 
         wasInvertedBooleanExpression = invertBoolean;
 
-        expressionString = expressionString.trim();
-//        expressionString = expressionString.replaceAll("\\s*", "");
-        originalExpression = expressionString;
+        final String expr = expressionString.trim();
+        originalExpression = expr;
 
         components = new CalculationList();
         try {
+            final StringBuilder rollingReader = new StringBuilder();
+            final int length = expr.length();
+            int index = 0;
 
-            RollingReader rollingReader = new RollingReader();
-            var charIterator = expressionString.chars()
-                    .mapToObj(c -> (char) c)
-                    .iterator();
-
-            Character firstBooleanChar = null;
-            while (charIterator.hasNext()) {
-                char currentChar = charIterator.next();
+            // 0 when no boolean character is pending
+            char firstBooleanChar = 0;
+            while (index < length) {
+                char currentChar = expr.charAt(index++);
 
                 //ignore whitespace
                 if (Character.isWhitespace(currentChar)) continue;
@@ -62,21 +64,20 @@ public class MathExpressionParser {
                 MathOperator asAction = MathOperator.getAction(currentChar);
 
                 //process the char after a boolean character. i.e.   !, =, &, |, <, > could turn into !=, ==, &&, ||, <=, >=
-                if (firstBooleanChar != null) {
+                if (firstBooleanChar != 0) {
+                    char pending = firstBooleanChar;
+                    firstBooleanChar = 0;
                     if (asAction == MathOperator.BOOLEAN_CHAR) {
                         // confirmed double boolean character such as ==, !=, &&, ||, <=, >=
-                        readDoubleBooleanAction(this.context, firstBooleanChar, currentChar);
-                        //now iterate once again manually to continue as a regular iteration
-                        if (!charIterator.hasNext())
-                            throw new EMFMathException("ERROR: boolean operator [" + firstBooleanChar + currentChar + "] at end of expression for [" + this.context.animKey + "] in [" + this.context.modelName + "].");
-                        currentChar = charIterator.next();
-                        asAction = MathOperator.getAction(currentChar);
-                    } else {
-                        // the last boolean character was a single character boolean such as !, =, &, |, <, >
-                        // so process it and continue as normal
-                        readLastSingleBooleanAction(this.context, firstBooleanChar, rollingReader);
+                        components.add(readDoubleBooleanAction(pending, currentChar));
+                        if (index >= length)
+                            throw new EMFMathException("ERROR: boolean operator [" + pending + currentChar + "] at end of expression for [" + this.context.animKey + "] in [" + this.context.modelName + "].");
+                        // continue as a regular iteration with the following character
+                        continue;
                     }
-                    firstBooleanChar = null;
+                    // the last boolean character was a single character boolean such as !, =, &, |, <, >
+                    // so process it and continue as normal
+                    readLastSingleBooleanAction(pending, rollingReader);
                 }
 
                 // this character might be the start of a two character boolean operator such as ==, !=, &&, ||, <=, >=
@@ -88,26 +89,25 @@ public class MathExpressionParser {
 
                 // if the character is a minus sign, at the start of the expression, or after another math action,
                 // then it is a negative sign for the following value
-                if (asAction == MathOperator.SUBTRACT &&
-                        // the character is a minus sign, at the start of the expression
-                        ((components.isEmpty() && rollingReader.isEmpty())
-                                // or after another math action i.e. 2/-4
-                                || (!components.isEmpty() && components.getLast() instanceof MathOperator && rollingReader.isEmpty()))) {
+                if (asAction == MathOperator.SUBTRACT && rollingReader.isEmpty()
+                        // the character is a minus sign, at the start of the expression, or after another math action i.e. 2/-4
+                        && (components.isEmpty() || components.getLast() instanceof MathOperator)) {
                     nextValueIsNegative = true;
                 } else if (asAction == MathOperator.NONE) {
                     //write the character normally
-                    rollingReader.write(currentChar);
-                } else {
+                    rollingReader.append(currentChar);
+                } else if (asAction == MathOperator.OPEN_BRACKET) {
                     // if the character is a bracket, then it is a method or a bracketed expression
-                    if (asAction == MathOperator.OPEN_BRACKET) {
-                        readMethodOrBrackets(rollingReader, charIterator);
-                    } else {//asAction should be only + - * / ^
-                        //add last read data as variable if present
-                        readVariableOrConstant(rollingReader);
-                        //finally add the new math action to the end
-                        if (rollingReader.isEmpty() && asAction != MathOperator.BOOLEAN_CHAR) {
-                            components.add(asAction);
-                        }
+                    int close = findClosingBracket(expr, index);
+                    readMethodOrBrackets(rollingReader, expr.substring(index, close));
+                    // skip past the closing bracket
+                    index = close + 1;
+                } else { // asAction should be only + - * / ^
+                    // add last read data as variable if present
+                    readVariableOrConstant(rollingReader);
+                    // finally add the new math action to the end
+                    if (asAction != MathOperator.BOOLEAN_CHAR) { // Handled earlier
+                        components.add(asAction);
                     }
                 }
             }
@@ -118,24 +118,13 @@ public class MathExpressionParser {
                 throw new EMFMathException("ERROR: math components found to be empty for [" + this.context.animKey + "] in [" + this.context.modelName + "]");
 
             //resolve unnecessary addition actions
-            CalculationList newComponents = new CalculationList();
+            CalculationList newComponents = new CalculationList(components.size());
             MathComponent lastComponent = null;
-            for (MathComponent component :
-                    components) {
-                if (lastComponent instanceof MathOperator && component instanceof MathOperator action) {
-                    if (action != MathOperator.ADD) {
-                        newComponents.add(component);
-                    }
-                    //do not include unneeded addition action as there is no reason to and will mess with parser logic
-                } else {
-                    newComponents.add(component);
-                }
+            for (MathComponent component : components) {
+                //do not include unneeded addition action as there is no reason to and will mess with parser logic
+                boolean redundantAdd = component == MathOperator.ADD && (lastComponent == null || lastComponent instanceof MathOperator);
+                if (!redundantAdd) newComponents.add(component);
                 lastComponent = component;
-            }
-            //noinspection SequencedCollectionMethodCanBeUsed
-            if (newComponents.get(0) == MathOperator.ADD) {
-                //noinspection SequencedCollectionMethodCanBeUsed
-                newComponents.remove(0);
             }
             if (newComponents.size() != components.size()) components = newComponents;
 
@@ -178,26 +167,29 @@ public class MathExpressionParser {
         }
     }
 
-    private static String readBracketContents(Iterator<Character> charIterator) {
-        final StringBuilder bracketContents = new StringBuilder();
+    /**
+     * @param start index of the first character after the opening bracket
+     * @return the index of the matching closing bracket, or the expression length if it is never closed
+     */
+    private static int findClosingBracket(String expr, int start) {
         int nesting = 0;
-        while (charIterator.hasNext()) {
-            char ch2 = charIterator.next();
-            if (ch2 == '(') {
+        final int length = expr.length();
+        for (int i = start; i < length; i++) {
+            char ch = expr.charAt(i);
+            if (ch == '(') {
                 nesting++;
-            } else if (ch2 == ')') {
-                if (nesting == 0) break;
+            } else if (ch == ')') {
+                if (nesting == 0) return i;
                 nesting--;
             }
-            bracketContents.append(ch2);
         }
-        return bracketContents.toString();
+        return length;
     }
 
-    private void readLastSingleBooleanAction(AnimSetupContext context, final Character firstBooleanChar, final RollingReader rollingReader) throws EMFMathException {
+    private void readLastSingleBooleanAction(final char firstBooleanChar, final StringBuilder rollingReader) throws EMFMathException {
         if (firstBooleanChar == '!') {
             //likely a '!' for boolean variables so need to add to read
-            rollingReader.write('!');
+            rollingReader.append('!');
         } else {
             //add complete single char boolean action
             components.add(switch (firstBooleanChar) {
@@ -212,24 +204,24 @@ public class MathExpressionParser {
         }
     }
 
-    private void readDoubleBooleanAction(AnimSetupContext context, final Character firstBooleanChar, final char currentChar) throws EMFMathException {
-        MathOperator doubleAction = switch (firstBooleanChar + "" + currentChar) {
-            case "==" -> MathOperator.EQUALS;
-            case "!=" -> MathOperator.NOT_EQUALS;
-            case "&&" -> MathOperator.AND;
-            case "||" -> MathOperator.OR;
-            case ">=" -> MathOperator.LARGER_THAN_OR_EQUALS;
-            case "<=" -> MathOperator.SMALLER_THAN_OR_EQUALS;
-            default ->
-                    throw new EMFMathException("ERROR: with boolean processing for operator [" + firstBooleanChar + currentChar + "] for [" + context.animKey + "] in [" + context.modelName + "].");
+    private MathOperator readDoubleBooleanAction(final char firstBooleanChar, final char currentChar) throws EMFMathException {
+        MathOperator doubleAction = switch (firstBooleanChar) {
+            case '=' -> currentChar == '=' ? MathOperator.EQUALS : null;
+            case '!' -> currentChar == '=' ? MathOperator.NOT_EQUALS : null;
+            case '>' -> currentChar == '=' ? MathOperator.LARGER_THAN_OR_EQUALS : null;
+            case '<' -> currentChar == '=' ? MathOperator.SMALLER_THAN_OR_EQUALS : null;
+            case '&' -> currentChar == '&' ? MathOperator.AND : null;
+            case '|' -> currentChar == '|' ? MathOperator.OR : null;
+            default -> null;
         };
-        //add complete double boolean action
-        components.add(doubleAction);
+        if (doubleAction == null)
+            throw new EMFMathException("ERROR: with boolean processing for operator [" + firstBooleanChar + currentChar + "] for [" + context.animKey + "] in [" + context.modelName + "].");
+        return doubleAction;
     }
 
-    private void readMethodOrBrackets(final RollingReader rollingReader, Iterator<Character> charIterator) throws EMFMathException {
-        String functionName = rollingReader.read();
-        String bracketContents = readBracketContents(charIterator);
+    private void readMethodOrBrackets(final StringBuilder rollingReader, String bracketContents) throws EMFMathException {
+        String functionName = rollingReader.toString();
+        rollingReader.setLength(0);
         switch (functionName) {
             case "" ->
                 //just nested brackets
@@ -249,30 +241,43 @@ public class MathExpressionParser {
         }
     }
 
-    @SuppressWarnings("RedundantThrows")
-    private void readVariableOrConstant(final RollingReader rollingReader) throws EMFMathException {
+    private static boolean isDigit(char ch) {
+        return ch >= '0' && ch <= '9';
+    }
+
+    private static boolean mightBeNumber(String read) {
+        char first = read.charAt(0);
+        return isDigit(first) || first == '.';
+    }
+
+    private void readVariableOrConstant(final StringBuilder rollingReader) throws EMFMathException {
         if (rollingReader.isEmpty()) return;
 
-        String read = rollingReader.read();
-        try {
-            //assume it is a number
-            var number = Float.parseFloat(read);
-            //valid number
-            if (read.startsWith(".") && EMF.config().getConfig().enforceOptiFineAnimSyntaxLimits){
-                //if it starts with a dot, reject this as incorrect formatting
-                throw new EMFMathException("ERROR: number [" + read + "] in expression [" + originalExpression + "] for [" + context.animKey + "] in [" + context.modelName + "] is not valid in OptiFine. It must not start with '.' please add a zero");
-            }
+        String read = rollingReader.toString();
+        rollingReader.setLength(0);
 
-            components.add(new MathConstant(number, getNegativeNext()));
-        } catch (NumberFormatException ignored) {
-            if (read.matches("^(\\d|_).*") && EMF.config().getConfig().enforceOptiFineAnimSyntaxLimits){
-                //if it starts with a digit or underscore, reject this as incorrect formatting
-                throw new EMFMathException("ERROR: variable [" + read + "] in expression [" + originalExpression + "] for [" + context.animKey + "] in [" + context.modelName + "] is not valid in OptiFine. It must not start with '.' please add a zero");
+        if (mightBeNumber(read)) {
+            try {
+                var number = Float.parseFloat(read);
+                //valid number
+                if (read.charAt(0) == '.' && EMF.config().getConfig().enforceOptiFineAnimSyntaxLimits) {
+                    //if it starts with a dot, reject this as incorrect formatting
+                    throw new EMFMathException("ERROR: number [" + read + "] in expression [" + originalExpression + "] for [" + context.animKey + "] in [" + context.modelName + "] is not valid in OptiFine. It must not start with '.' please add a zero");
+                }
+                components.add(new MathConstant(number, getNegativeNext()));
+                return;
+            } catch (NumberFormatException ignored) {
+                // not a number, fall through to variable
             }
-            //otherwise it must be a text variable
-            components.add(MathVariable.getOptimizedVariable(read, getNegativeNext(), this.context));
         }
-        //throws an additional exception if not a number or variable and not empty
+
+        char first = read.charAt(0);
+        if ((isDigit(first) || first == '_') && EMF.config().getConfig().enforceOptiFineAnimSyntaxLimits) {
+            //if it starts with a digit or underscore, reject this as incorrect formatting
+            throw new EMFMathException("ERROR: variable [" + read + "] in expression [" + originalExpression + "] for [" + context.animKey + "] in [" + context.modelName + "] is not valid in OptiFine. Variable names must not start with a digit or '_'");
+        }
+        //otherwise it must be a text variable
+        components.add(MathVariable.getOptimizedVariable(read, getNegativeNext(), this.context));
     }
 
     protected void validateAndOptimize() {
@@ -301,12 +306,9 @@ public class MathExpressionParser {
 
         //if only one component then it is a simple optimization
         if (components.size() == 1) {
-            MathComponent comp = components.getLast();
-            if (comp instanceof MathConstant constnt) {
-                if (isNegative) comp = new MathConstant(-constnt.getResult());
-            } else if (comp instanceof MathValue val) {
-                val.isNegative = isNegative != val.isNegative;
-            }
+            MathComponent comp = isNegative
+                    ? MathComponent.negativeDelegate(components.getLast())
+                    : components.getLast();
             optimizedComponent = comp;
             return comp.getResult();
         }
@@ -314,13 +316,10 @@ public class MathExpressionParser {
         try {
 
             // optimize the expression into binary expression tree components, following the order of operations
-            CalculationList optimised =
-                    optimiseTheseActionsIntoBinaryComponents(BOOLEAN_LOGICAL_ACTIONS,
-                            optimiseTheseActionsIntoBinaryComponents(BOOLEAN_COMPARATOR_ACTIONS,
-                                    optimiseTheseActionsIntoBinaryComponents(ADDITION_ACTIONS,
-                                            optimiseTheseActionsIntoBinaryComponents(MULTIPLICATION_ACTIONS,
-                                                    new CalculationList(components)))));
-
+            CalculationList optimised = components;
+            for (Set<MathOperator> pass : PRECEDENCE_PASSES) {
+                optimised = optimiseTheseActionsIntoBinaryComponents(pass, optimised);
+            }
 
             if (optimised.size() == 1) {
                 float result = optimised.getLast().getResult();
@@ -349,31 +348,31 @@ public class MathExpressionParser {
         return Float.NaN;
     }
 
-    private CalculationList optimiseTheseActionsIntoBinaryComponents(List<MathOperator> actionsForThisPass, CalculationList componentsOptimized) {
-
-        List<MathOperator> containedActions = actionsForThisPass.stream()
-                .filter(componentsOptimized::contains)
-                .toList();
-
-        if (containedActions.isEmpty()) {
-            return componentsOptimized;
-        }
-
-        CalculationList newComponents = new CalculationList();
-        Iterator<MathComponent> compIterator = componentsOptimized.iterator();
-        while (compIterator.hasNext()) {
-            MathComponent component = compIterator.next();
-            if (component instanceof MathOperator action && containedActions.contains(action)) {
-                MathComponent last = newComponents.getLast();
-                MathComponent next = compIterator.next();
-                //noinspection SequencedCollectionMethodCanBeUsed
-                newComponents.remove(newComponents.size() - 1);
+    /**
+     * Returns a new list with every operator from {@code actionsForThisPass} folded, left to right, into a binary component
+     * with its neighbours. The input list is never modified, and is returned as is if it holds none of those operators.
+     */
+    private static CalculationList optimiseTheseActionsIntoBinaryComponents(Set<MathOperator> actionsForThisPass, CalculationList componentsOptimized) {
+        CalculationList newComponents = null;
+        final int size = componentsOptimized.size();
+        for (int i = 0; i < size; i++) {
+            MathComponent component = componentsOptimized.get(i);
+            if (component instanceof MathOperator action && actionsForThisPass.contains(action)) {
+                if (newComponents == null) {
+                    // first matching operator, copy everything before it
+                    newComponents = new CalculationList(size);
+                    newComponents.addAll(componentsOptimized.subList(0, i));
+                }
+                if (newComponents.isEmpty() || i + 1 >= size)
+                    throw new IllegalStateException("operator [" + action + "] is missing a value on one side");
+                MathComponent last = newComponents.removeLast();
+                MathComponent next = componentsOptimized.get(++i);
                 newComponents.add(MathBinaryExpressionComponent.getOptimizedExpression(last, action, next));
-            } else {
+            } else if (newComponents != null) {
                 newComponents.add(component);
             }
         }
-        return newComponents;
+        return newComponents == null ? componentsOptimized : newComponents;
     }
 
     @Override
@@ -389,37 +388,9 @@ public class MathExpressionParser {
 
     }
 
-    private static class RollingReader {
-        private StringBuilder builder = new StringBuilder();
-
-        void clear() {
-            builder = new StringBuilder();
-        }
-
-        void write(char ch) {
-            builder.append(ch);
-        }
-
-        String read() {
-            var result = builder.toString();
-            clear();
-            return result;
-        }
-
-        @Override
-        public String toString() {
-            return builder.toString();
-        }
-
-        boolean isEmpty() {
-            return builder.isEmpty();
-        }
-
-    }
-
     private static class CalculationList extends ArrayList<MathComponent> {
-        public CalculationList(CalculationList components) {
-            super(components);
+        public CalculationList(int initialCapacity) {
+            super(initialCapacity);
         }
 
         public CalculationList() {
@@ -427,6 +398,10 @@ public class MathExpressionParser {
 
         public MathComponent getLast() {
             return super.get(size() - 1);
+        }
+
+        public MathComponent removeLast() {
+            return super.remove(size() - 1);
         }
 
     }

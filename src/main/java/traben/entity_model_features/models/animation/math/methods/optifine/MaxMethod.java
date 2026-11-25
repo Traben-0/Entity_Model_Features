@@ -24,10 +24,7 @@ public class MaxMethod extends MathMethod {
         setSupplierAndOptimize(() -> {
             float max = initial.getResult();
             for (MathComponent parsedArg : theRest) {
-                float val = parsedArg.getResult();
-                if (val > max) {
-                    max = val;
-                }
+                max = Math.max(max, parsedArg.getResult());
             }
             return max;
         }, parsedArgs);

@@ -74,6 +74,8 @@ public class MathBinaryExpressionComponent extends MathValue implements MathComp
             action.asmVisit(mv, vars);
         }
         vars.scopePop();
+        // keep in step with getResult()
+        if (isNegative) vars.asmNegateFloat(mv);
     }
 
     @Override

@@ -121,7 +121,7 @@ public enum MathOperator implements MathComponent {
 
         @Override
         public void asmVisit(MethodVisitor mv, ASMVariableHandler varNames) {
-            mv.visitInsn(FCMPG);
+            mv.visitInsn(FCMPL);
             asmCompare(mv, IFGT);
         }
     },
@@ -146,7 +146,7 @@ public enum MathOperator implements MathComponent {
 
         @Override
         public void asmVisit(MethodVisitor mv, ASMVariableHandler varNames) {
-            mv.visitInsn(FCMPG);
+            mv.visitInsn(FCMPL);
             asmCompare(mv, IFGE);
         }
     },

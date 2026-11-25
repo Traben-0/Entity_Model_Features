@@ -98,9 +98,14 @@ public class ASMAnimationHandler extends EMFAnimationHandler {
             return false;
         }
 
+        // arrays rather than List.forEach, this runs for every animated model every frame
+        final FloatConsumerAsm[] floatArray = floats.toArray(new FloatConsumerAsm[0]);
+        final BoolConsumerAsm[] boolArray = bools.toArray(new BoolConsumerAsm[0]);
         varConsumer = (animVars, doVars) -> {
-            floats.forEach((f) -> f.accept(animVars.floats(), doVars));
-            bools.forEach((f) -> f.accept(animVars.bools(), doVars));
+            float[] f = animVars.floats();
+            for (FloatConsumerAsm consumer : floatArray) consumer.accept(f, doVars);
+            boolean[] b = animVars.bools();
+            for (BoolConsumerAsm consumer : boolArray) consumer.accept(b, doVars);
         };
 
         return true;

@@ -83,6 +83,37 @@ public abstract class ASMHelper {
         );
     }
 
+    /**
+     * Pushes an int constant using the smallest instruction for it, instead of always using LDC.
+     */
+    public static void pushInt(MethodVisitor mv, int value) {
+        if (value >= -1 && value <= 5) {
+            mv.visitInsn(ICONST_0 + value);
+        } else if (value >= Byte.MIN_VALUE && value <= Byte.MAX_VALUE) {
+            mv.visitIntInsn(BIPUSH, value);
+        } else if (value >= Short.MIN_VALUE && value <= Short.MAX_VALUE) {
+            mv.visitIntInsn(SIPUSH, value);
+        } else {
+            mv.visitLdcInsn(value);
+        }
+    }
+
+    /**
+     * Pushes a float constant using FCONST_0/1/2 when possible, instead of always using LDC.
+     */
+    public static void pushFloat(MethodVisitor mv, float value) {
+        int bits = Float.floatToRawIntBits(value);
+        if (bits == Float.floatToRawIntBits(0f)) { // not -0f
+            mv.visitInsn(FCONST_0);
+        } else if (value == 1f) {
+            mv.visitInsn(FCONST_1);
+        } else if (value == 2f) {
+            mv.visitInsn(FCONST_2);
+        } else {
+            mv.visitLdcInsn(value);
+        }
+    }
+
     public static void asmIfZeroOrGreater(MethodVisitor mv, ThrowingRunnable trueBlock, ThrowingRunnable falseBlock) throws EMFMathException {
         var labelTrue = new Label();
         var end = new Label();

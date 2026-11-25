@@ -19,7 +19,6 @@ import static org.objectweb.asm.Opcodes.FASTORE;
 import static org.objectweb.asm.Opcodes.FNEG;
 import static org.objectweb.asm.Opcodes.ICONST_1;
 import static org.objectweb.asm.Opcodes.IXOR;
-import static org.objectweb.asm.Opcodes.SWAP;
 
 public class ASMVariableHandler {
 
@@ -117,22 +116,31 @@ public class ASMVariableHandler {
         boolean isBoolean = booleanScopeStack.peek();
 
         mv.visitVarInsn(ALOAD, isBoolean ? 1 : 0);
-        mv.visitLdcInsn(index);
+        ASMHelper.pushInt(mv, index);
         mv.visitInsn(isBoolean ? BALOAD : FALOAD);
     }
 
-    public int asmStoreVar(MethodVisitor mv, String varName) {
+    /**
+     * Pushes the array and index a value will be stored to, call before visiting the value then call {@link #asmCompleteStore(MethodVisitor)}.
+     * This avoids SWAP shuffling needed when storing a value already on the stack.
+     *
+     * @return the index the variable is stored at
+     */
+    public int asmPrepareStore(MethodVisitor mv, String varName) {
         int index = getAndAssignVarIndex(varName, false);
 
         boolean isBoolean = booleanScopeStack.peek();
-        // [?]
-        mv.visitVarInsn(ALOAD, isBoolean ? 1 : 0); // [?, a]
-        mv.visitInsn(SWAP); // [a, ?]
-        mv.visitLdcInsn(index); // [a, ?, i]
-        mv.visitInsn(SWAP); // [a, i, ?]
-        mv.visitInsn(isBoolean ? BASTORE : FASTORE); // []
-
+        mv.visitVarInsn(ALOAD, isBoolean ? 1 : 0); // [a]
+        ASMHelper.pushInt(mv, index); // [a, i]
         return index;
+    }
+
+    /**
+     * Stores the value on the stack into the slot pushed by {@link #asmPrepareStore(MethodVisitor, String)}.
+     */
+    public void asmCompleteStore(MethodVisitor mv) {
+        // [a, i, ?]
+        mv.visitInsn(booleanScopeStack.peek() ? BASTORE : FASTORE); // []
     }
 
     public void asmInvertBoolean(MethodVisitor mv) {
