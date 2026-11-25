@@ -106,7 +106,7 @@ public class ASMParser {
         }
     }
 
-    private static ASMExecutor compileOrNull(LinkedHashMap<EMFAnimationHandler.AnimLineData, MathComponent> lines, ASMVariableHandler varNames) throws NeedToSplitAnimationsException {
+    static ASMExecutor compileOrNull(LinkedHashMap<EMFAnimationHandler.AnimLineData, MathComponent> lines, ASMVariableHandler varNames) throws NeedToSplitAnimationsException {
         try {
             var className = "traben.asm_generated.EMF_ASM_Parsed_" + id.incrementAndGet();
             var cw = setupClass(className);

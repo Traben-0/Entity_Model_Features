@@ -21,3 +21,4 @@ classes/
 /common/old_emf/
 /common/src/test/
 jars/*
+/versions/*/logs/

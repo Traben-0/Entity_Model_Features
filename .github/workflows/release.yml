@@ -57,6 +57,10 @@ jobs:
       - name: Make Gradle Wrapper executable
         run: chmod +x ./gradlew
 
+      # version independent, so run once for the main version only, before the long build
+      - name: test
+        run: ./gradlew :1.21.9-fabric:unitTest
+
       - name: build
         run: ./gradlew build
 
