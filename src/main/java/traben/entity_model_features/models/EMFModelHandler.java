@@ -384,9 +384,14 @@ public class EMFModelHandler {
 
             case "parrot_shoulder" -> mobNameForFileAndMap.setMapIdAndAddFallbackModel("parrot");
             //#if MC >= 1.21.11
+            //$$ // camel husks reuse the camel main layers, but have their own saddle layers
             //$$ case "camel" -> {
-            //$$     if (currentSpecifiedModelLoading.equals("camel_husk"))
+            //$$     if (currentSpecifiedModelLoading.equals("emf$camel_husk"))
             //$$         mobNameForFileAndMap.pushNewMainModelAddingOldAsFallback("camel_husk").resetCacheID();
+            //$$ }
+            //$$ case "camel_baby" -> {
+            //$$     if (currentSpecifiedModelLoading.equals("emf$camel_husk"))
+            //$$         mobNameForFileAndMap.pushNewMainModelAddingOldAsFallback("camel_husk_baby").resetCacheID();
             //$$ }
             //#endif
             //#if MC > 26.1

@@ -61,6 +61,7 @@
     "rendering.model.Mixin_EnderDragonFireball_Model",
     "rendering.model.Mixin_PigRenderer_WarmModel",
     "rendering.model.Mixin_PlayerModel_ReApplyPoseToExtraCallsMadeByMods",
+    "rendering.model.Mixin_ZombifiedPiglinRenderer_BabyOuterArmor",
     "rendering.model.MixinArmadilloModel",
     "rendering.model.MixinDragonModel",
     "rendering.model.MixinVillagerModel",

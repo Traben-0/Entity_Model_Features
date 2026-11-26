@@ -83,7 +83,8 @@ public class MixinEntityRenderers {
         }
         //#if MC >= 12111
         //$$  else if (entityType.equals(UEntityTypes.CAMEL_HUSK)) {
-        //$$           EMFManager.getInstance().currentSpecifiedModelLoading.set("camel_husk");
+        //$$           // emf$ key so the saddle layers keep their own vanilla names (camel_husk_saddle, camel_husk_baby_saddle)
+        //$$           EMFManager.getInstance().currentSpecifiedModelLoading.set("emf$camel_husk");
         //$$       }
         //#endif
     }
