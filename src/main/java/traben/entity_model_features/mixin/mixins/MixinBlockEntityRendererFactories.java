@@ -25,6 +25,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.function.BiConsumer;
+//#if MC >= 26.4
+//$$ import com.llamalad7.mixinextras.sugar.Local;
+//#endif
 
 @Mixin(BlockEntityRenderers.class)
 public class MixinBlockEntityRendererFactories {
@@ -42,45 +45,56 @@ public class MixinBlockEntityRendererFactories {
         emf$renderers.clear();
     }
 
+    //#if MC >= 26.4
+    //$$ @Inject(method = "createEntityRenderers", at = @At(value = "INVOKE",
+    //$$     target = "Lnet/minecraft/client/renderer/blockentity/BlockEntityRendererProvider;create(Lnet/minecraft/client/renderer/blockentity/BlockEntityRendererProvider$Context;)Lnet/minecraft/client/renderer/blockentity/BlockEntityRenderer;"))
+    //$$ private static void setEmf$Model(final BlockEntityRendererProvider.Context args, final CallbackInfoReturnable<Map<BlockEntityType<?>, BlockEntityRenderer<?, ?>>> cir, @Local BlockEntityType<?> type) {
+    //$$     emf$markLoading(type);
+    //$$ }
+    //#else
     @ModifyArg(method = "createEntityRenderers", at = @At(value = "INVOKE", target = "Ljava/util/Map;forEach(Ljava/util/function/BiConsumer;)V"))
     private static BiConsumer<BlockEntityType<?>, Object> setEmf$Model(final BiConsumer<BlockEntityType<?>, Object> action) {
         return (BlockEntityType<?> type, Object idk) -> {
-                //mark which variant is currently specified for use by otherwise identical block entity renderers
-                if (EMF.testForForgeLoadingError()) return;
+            emf$markLoading(type);
+            action.accept(type, idk);
+        };
+    }
+    //#endif
 
-                EMFManager.getInstance().currentBlockEntityTypeLoading = type;
+    @Unique
+    private static void emf$markLoading(final BlockEntityType<?> type) {
+        //mark which variant is currently specified for use by otherwise identical block entity renderers
+        if (EMF.testForForgeLoadingError()) return;
 
-                // TODO DONT FORGET TO REPLICATE CHANGES IN SPECIAL RENDERERS
-                if (UEntityTypes.ENCHANTING_TABLE.equals(type))
-                    EMFManager.getInstance().currentSpecifiedModelLoading.set("enchanting_book");
-                else if (UEntityTypes.LECTERN.equals(type))
-                    EMFManager.getInstance().currentSpecifiedModelLoading.set("lectern_book");
-                else if (UEntityTypes.CHEST.equals(type))
-                    EMFManager.getInstance().currentSpecifiedModelLoading.set("chest");
-                else if (UEntityTypes.ENDER_CHEST.equals(type))
-                    EMFManager.getInstance().currentSpecifiedModelLoading.set("ender_chest");
-                else if (UEntityTypes.TRAPPED_CHEST.equals(type))
-                    EMFManager.getInstance().currentSpecifiedModelLoading.set("trapped_chest");
-                //#if MC >= 12002
-                //todo did deprecation start in 1.21.2?
-                else if (type.builtInRegistryHolder() != null && type.builtInRegistryHolder().unwrapKey().isPresent()) {
-                    ResourceLocation id = type.builtInRegistryHolder().unwrapKey().get().location();
-                //#else
-                //$$ else if (BuiltInRegistries.BLOCK_ENTITY_TYPE.getResourceKey(type).isPresent()) {
-                //$$     ResourceLocation id = BuiltInRegistries.BLOCK_ENTITY_TYPE.getResourceKey(type).get().location();
-                //#endif
-                    if (id.getNamespace().equals("minecraft")) {
-                        EMFManager.getInstance().currentSpecifiedModelLoading.set(id.getPath());
-                    } else {
-                        EMFManager.getInstance().currentSpecifiedModelLoading.set(id.getNamespace() + ":" + id.getPath());
-                    }
-                }
-                emf$renderers.add(EMFManager.getInstance().currentSpecifiedModelLoading.get());
-                if (EMF.config().getConfig().logModelCreationData)
-                    EMFUtils.log("Seeing block entity renderer init for: " + EMFManager.getInstance().currentSpecifiedModelLoading.get());
+        EMFManager.getInstance().currentBlockEntityTypeLoading = type;
 
-                // og code
-                action.accept(type, idk);
-            };
+        // TODO DONT FORGET TO REPLICATE CHANGES IN SPECIAL RENDERERS
+        if (UEntityTypes.ENCHANTING_TABLE.equals(type))
+            EMFManager.getInstance().currentSpecifiedModelLoading.set("enchanting_book");
+        else if (UEntityTypes.LECTERN.equals(type))
+            EMFManager.getInstance().currentSpecifiedModelLoading.set("lectern_book");
+        else if (UEntityTypes.CHEST.equals(type))
+            EMFManager.getInstance().currentSpecifiedModelLoading.set("chest");
+        else if (UEntityTypes.ENDER_CHEST.equals(type))
+            EMFManager.getInstance().currentSpecifiedModelLoading.set("ender_chest");
+        else if (UEntityTypes.TRAPPED_CHEST.equals(type))
+            EMFManager.getInstance().currentSpecifiedModelLoading.set("trapped_chest");
+        //#if MC >= 12002
+        //todo did deprecation start in 1.21.2?
+        else if (type.builtInRegistryHolder() != null && type.builtInRegistryHolder().unwrapKey().isPresent()) {
+            ResourceLocation id = type.builtInRegistryHolder().unwrapKey().get().location();
+        //#else
+        //$$ else if (BuiltInRegistries.BLOCK_ENTITY_TYPE.getResourceKey(type).isPresent()) {
+        //$$     ResourceLocation id = BuiltInRegistries.BLOCK_ENTITY_TYPE.getResourceKey(type).get().location();
+        //#endif
+            if (id.getNamespace().equals("minecraft")) {
+                EMFManager.getInstance().currentSpecifiedModelLoading.set(id.getPath());
+            } else {
+                EMFManager.getInstance().currentSpecifiedModelLoading.set(id.getNamespace() + ":" + id.getPath());
+            }
+        }
+        emf$renderers.add(EMFManager.getInstance().currentSpecifiedModelLoading.get());
+        if (EMF.config().getConfig().logModelCreationData)
+            EMFUtils.log("Seeing block entity renderer init for: " + EMFManager.getInstance().currentSpecifiedModelLoading.get());
     }
 }

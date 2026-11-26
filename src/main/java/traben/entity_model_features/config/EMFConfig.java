@@ -44,7 +44,9 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.RenderType;
+//#if MC < 26.4
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
+//#endif
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -402,7 +404,14 @@ public class EMFConfig extends TConfig {
                 category.add(entityCategory);
                 //}
             });
+            //#if MC >= 26.4
+            //$$ BuiltInRegistries.BLOCK_ENTITY_TYPE.stream().filter(type ->
+            //$$     net.minecraft.client.core.registries.BuiltInClientRegistries.BLOCK_ENTITY_RENDERER
+            //$$         .containsKey(BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(type))
+            //$$ ).forEach((entityType) -> {
+            //#else
             BlockEntityRenderers.PROVIDERS.keySet().forEach((entityType) -> {
+            //#endif
                 String translationKey = ETFApi.getBlockEntityTypeToTranslationKey(entityType);
                 TConfigEntryCategory entityCategory = (new TConfigEntryCategory(translationKey));
                 this.addEntityConfigs(entityCategory, translationKey);

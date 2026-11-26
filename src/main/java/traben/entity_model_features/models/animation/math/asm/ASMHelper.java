@@ -206,7 +206,7 @@ public abstract class ASMHelper {
     public static float fmod(float f, float f2) { return (float) Math.floorMod((int) f, (int) f2); }
     public static float pow(float f, float f2) { return (float) Math.pow(f, f2); }
     public static float atan2(float f, float f2) { return (float) Mth.atan2(f, f2); }
-    public static float clamp(float f, float f2, float f3) { return Mth.clamp(f, f2, f3); }
+    public static float clamp(float f, float f2, float f3) { return f < f2 ? f2 : Math.min(f, f3); }
     public static float lerp(float f, float f2, float f3) { return Mth.lerp(f, f2, f3); }
 
 

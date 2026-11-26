@@ -6,11 +6,15 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import traben.entity_model_features.EMF;
 
-//#if MC >= 12102
-import net.minecraft.client.model.BabyModelTransform;
+//#if MC >= 1.21.2
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 
-@Mixin(value = BabyModelTransform.class, priority = 1001)
+//#if MC >= 26.4
+//$$ // 26.4 removed BabyModelTransform, the small armor stand layers that used it now use ArmorStandModelTransformer
+//$$ @Mixin(value = net.minecraft.client.model.ArmorStandModelTransformer.class, priority = 1001)
+//#else
+@Mixin(value = net.minecraft.client.model.BabyModelTransform.class, priority = 1001)
+//#endif
 public class MixinBabyModelTransform {
 
     @Inject(method = "apply",

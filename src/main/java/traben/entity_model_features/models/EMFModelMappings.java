@@ -214,6 +214,9 @@ public class EMFModelMappings {
                 .parts(genericQuadraped);
         OptifineMapper.models("inner_armor", "outer_armor", "zombie", "husk", "drowned", "drowned_outer",
                         "zombie_baby", "husk_baby", "drowned_baby", "drowned_baby_outer",
+                        //#if MC >= 26.4
+                        //$$ "frostbite", "frostbite_baby", "frostbite_outer",
+                        //#endif
                         "enderman", "giant", "skeleton", "stray", "stray_outer", "wither_skeleton", "zombie_pigman", "bogged_outer",
                         "helmet", "helmet_baby", "chestplate", "chestplate_baby", "leggings", "boots", "boots_baby"
                         //#if MC >= 12109

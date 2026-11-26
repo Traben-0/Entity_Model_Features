@@ -38,10 +38,10 @@ public class KeyframeMethod extends MathMethod {
                 return frameArray[0].getResult();
             }
 
-            MathComponent baseFrame =   frameArray[Mth.clamp(deltaFloor,       0, frameEnd)];
-            MathComponent beforeFrame = frameArray[Mth.clamp((deltaFloor - 1), 0, frameEnd)];
-            MathComponent nextFrame =   frameArray[Mth.clamp((deltaFloor + 1), 0, frameEnd)];
-            MathComponent afterFrame =  frameArray[Mth.clamp((deltaFloor + 2), 0, frameEnd)];
+            MathComponent baseFrame =   frameArray[clampIndex(deltaFloor,       0, frameEnd)];
+            MathComponent beforeFrame = frameArray[clampIndex((deltaFloor - 1), 0, frameEnd)];
+            MathComponent nextFrame =   frameArray[clampIndex((deltaFloor + 1), 0, frameEnd)];
+            MathComponent afterFrame =  frameArray[clampIndex((deltaFloor + 2), 0, frameEnd)];
 
             float individualFrameDelta = Mth.frac(deltaRaw);
 
@@ -63,10 +63,10 @@ public class KeyframeMethod extends MathMethod {
                 setOptimizedAlternativeToThis(frameArray[0]);
             }else {
 
-                MathComponent baseFrame =   frameArray[Mth.clamp(deltaFloor,       0, frameEnd)];
-                MathComponent beforeFrame = frameArray[Mth.clamp((deltaFloor - 1), 0, frameEnd)];
-                MathComponent nextFrame =   frameArray[Mth.clamp((deltaFloor + 1), 0, frameEnd)];
-                MathComponent afterFrame =  frameArray[Mth.clamp((deltaFloor + 2), 0, frameEnd)];
+                MathComponent baseFrame =   frameArray[clampIndex(deltaFloor,       0, frameEnd)];
+                MathComponent beforeFrame = frameArray[clampIndex((deltaFloor - 1), 0, frameEnd)];
+                MathComponent nextFrame =   frameArray[clampIndex((deltaFloor + 1), 0, frameEnd)];
+                MathComponent afterFrame =  frameArray[clampIndex((deltaFloor + 2), 0, frameEnd)];
 
                 float individualFrameDelta = Mth.frac(deltaRaw);
                 setOptimizedAlternativeToThis(new MathConstant(Mth.catmullrom(individualFrameDelta,
@@ -91,10 +91,10 @@ public class KeyframeMethod extends MathMethod {
             return frameArray[0];
         }
 
-        float baseFrame =   frameArray[Mth.clamp(deltaFloor,       0, frameEnd)];
-        float beforeFrame = frameArray[Mth.clamp((deltaFloor - 1), 0, frameEnd)];
-        float nextFrame =   frameArray[Mth.clamp((deltaFloor + 1), 0, frameEnd)];
-        float afterFrame =  frameArray[Mth.clamp((deltaFloor + 2), 0, frameEnd)];
+        float baseFrame =   frameArray[clampIndex(deltaFloor,       0, frameEnd)];
+        float beforeFrame = frameArray[clampIndex((deltaFloor - 1), 0, frameEnd)];
+        float nextFrame =   frameArray[clampIndex((deltaFloor + 1), 0, frameEnd)];
+        float afterFrame =  frameArray[clampIndex((deltaFloor + 2), 0, frameEnd)];
 
         float individualFrameDelta = Mth.frac(deltaRaw);
 
@@ -146,6 +146,10 @@ public class KeyframeMethod extends MathMethod {
     @Override
     protected boolean hasCorrectArgCount(final int argCount) {
         return argCount >= 3;
+    }
+
+    private static int clampIndex(int value, int min, int max) {
+        return value < min ? min : Math.min(value, max);
     }
 
 }
