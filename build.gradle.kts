@@ -44,7 +44,7 @@ val modVersion = properties["mod_version"].toString()
 base.archivesName.set("entity_model_features-$modVersion-${project.name}")
 
 
-val manuallyAccessTransform = mcVersion >= 26_00_00 && platform.isNeoForge
+val manuallyAccessTransform = mcVersion >= 26_00_00 && platform.isForgeLike
 val accessWidener = "entity_model_features_" + when {
     mcVersion >= 26_04_00 -> 17
     mcVersion >= 26_03_00 -> 16
@@ -234,7 +234,10 @@ loom.noServerRunConfigs()
 
 if (platform.isUnobfuscated) {
     tasks.jar {
-        // TODO forge
+        if (platform.isForge) {
+            // architectury loom only adds this during remapJar, which unobfuscated versions skip
+            manifest.attributes("MixinConfigs" to "entity_model_features.mixins.json")
+        }
     }
 } else {
     tasks.named<net.fabricmc.loom.task.RemapJarTask>("remapJar") {
@@ -375,9 +378,7 @@ publishMods {
     }
 }
 
-//region 26.1+ NEOFORGE ACCESS TRANSFORMER GENERATION
-
-//TODO is forge the same? always just relied to architechtury loom for it
+//region 26.1+ NEO/FORGE ACCESS TRANSFORMER GENERATION
 
 val generateAt by tasks.registering {
     val inputAw = rootDir.resolve("src/main/resources/$accessWidener")
