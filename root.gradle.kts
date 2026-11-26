@@ -57,9 +57,9 @@ preprocess {
     //current.connectToVersion(12109, forge = false, neoforge = false)
 
     null.connectToVersion(26_04_00, forge = false, neoforge = false)
-        .connectToVersion(26_03_00, forge = false, neoforge = true)
-        .connectToVersion(26_02_00, forge = false, neoforge = true)
-        .connectToVersion(26_01_00, forge = false, neoforge = true)
+        .connectToVersion(26_03_00)
+        .connectToVersion(26_02_00)
+        .connectToVersion(26_01_00)
         .connectToVersion(1_21_11)
         .connectToVersion(1_21_09)
         .connectToVersion(1_21_06)
