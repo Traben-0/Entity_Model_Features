@@ -27,7 +27,6 @@ public class MixinEntityRenderers {
     //$$ @Inject(method = "createEntityRenderers", at = @At(value = "INVOKE",
     //$$         target = "Lnet/minecraft/client/renderer/entity/EntityRendererProvider;create(Lnet/minecraft/client/renderer/entity/EntityRendererProvider$Context;)Lnet/minecraft/client/renderer/entity/EntityRenderer;"))
     //$$ private static void emf$locateTransient(final EntityRendererProvider.Context context, final CallbackInfoReturnable<Map<EntityType<?>, EntityRenderer<?, ?>>> cir, @Local Holder.Reference<EntityType<?>> holder) {
-    //$$     EMFManager.getInstance().currentSpecifiedModelLoading.set("");
     //$$     emf$markLoading(holder.value());
     //$$ }
     //$$

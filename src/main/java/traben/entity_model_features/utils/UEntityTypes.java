@@ -109,8 +109,9 @@ public abstract class UEntityTypes {
         }
         //#if MC >= 1.21.11
         //$$  else if (type.equals(UEntityTypes.CAMEL_HUSK)) {
-        //$$           return "camel_husk";
-        //$$       }
+        //$$      // emf$ key so the saddle layers keep their own vanilla names (camel_husk_saddle, camel_husk_baby_saddle)
+        //$$      return "emf$camel_husk";
+        //$$  }
         //#endif
         //#endif
         return "";
