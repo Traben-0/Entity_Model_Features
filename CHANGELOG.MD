@@ -4,6 +4,7 @@
 - fixed camel_husk model issues
 - fixed LOD frame skipping NPE race condition
 - fixed arrows stuck in players not always following the player model animations
+- fixed certain gui animations jittering in pre 1.21.2
 
 [3.3.12]
 - Several optimizations to ASM animations, resulting in a notable fps increase with larger animations. Thanks to Wyvest on GitHub

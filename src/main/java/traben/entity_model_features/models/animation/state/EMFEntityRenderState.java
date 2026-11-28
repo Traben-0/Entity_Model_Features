@@ -261,8 +261,14 @@ public interface EMFEntityRenderState extends ETFEntityRenderState {
                 setHeadPitch(Float.NaN);
             }
             //#else
-            //$$ setLimbAngle(Float.NaN);
-            //$$ setLimbDistance(Float.NaN);
+            //$$ if (EMFState.isInGui && UScreen.currentScreen() != null) {
+            //$$     // entity isn't actually walking in the gui, zero these out so animations don't jitter (#616)
+            //$$     setLimbAngle(0);
+            //$$     setLimbDistance(0);
+            //$$ } else {
+            //$$     setLimbAngle(Float.NaN);
+            //$$     setLimbDistance(Float.NaN);
+            //$$ }
             //$$ setHeadYaw(Float.NaN);
             //$$ setHeadPitch(Float.NaN);
             //#endif
