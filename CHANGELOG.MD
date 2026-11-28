@@ -2,6 +2,7 @@
 [??]
 - fixed baby zombie piglin outer armor on 1.21.2-4
 - fixed camel_husk model issues
+- fixed LOD frame skipping NPE race condition
 
 [3.3.12]
 - Several optimizations to ASM animations, resulting in a notable fps increase with larger animations. Thanks to Wyvest on GitHub
