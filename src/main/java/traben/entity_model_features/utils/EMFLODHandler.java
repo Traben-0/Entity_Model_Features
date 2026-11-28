@@ -13,16 +13,16 @@ import traben.entity_model_features.models.animation.state.EMFEntityRenderState;
 import traben.entity_model_features.models.animation.state.EMFState;
 import traben.entity_texture_features.ETF;
 
-import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 public abstract class EMFLODHandler {
 
-    private static final Map<String, Integer> lodEntityTimers = new HashMap<>();
+    private static final Map<String, Integer> lodEntityTimers = new ConcurrentHashMap<>();
 
-    private static Boolean lodFrameSkipping = null;
+    private static ThreadLocal<Boolean> lodFrameSkipping = ThreadLocal.withInitial(() -> null);
     public static void setNullLodFrameSkipping() {
-        lodFrameSkipping = null;
+        lodFrameSkipping.remove();
     }
 
     @Deprecated // In 26.1+
@@ -77,7 +77,9 @@ public abstract class EMFLODHandler {
 
     public static boolean isLODSkippingThisFrame(String modelId) {
         if (EMFState.isInGui || EMFState.isInShoulderMethod) return false;
-        if (lodFrameSkipping != null) return lodFrameSkipping;
+        // read the field once, it can be nulled by setNullLodFrameSkipping() from another thread (#615)
+        Boolean cached = lodFrameSkipping.get();
+        if (cached != null) return cached;
 
         //skip for shadow pass
         if(ETF.IRIS_DETECTED
@@ -111,10 +113,11 @@ public abstract class EMFLODHandler {
             lodResult = lodTimer - 1;
         }
         lodEntityTimers.put(lodKey, lodResult);
+        boolean skipping = lodResult > 0;
         //intellij requires it for certain versions :/
         //noinspection RedundantCast
-        lodFrameSkipping = (Boolean) (lodResult > 0);
-        return lodFrameSkipping;
+        lodFrameSkipping.set((Boolean) skipping);
+        return skipping;
     }
 
     private static int distanceOfEntityFrom(BlockPos pos, @NotNull EMFEntityRenderState state) {
