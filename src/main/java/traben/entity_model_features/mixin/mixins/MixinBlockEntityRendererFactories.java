@@ -62,12 +62,11 @@ public class MixinBlockEntityRendererFactories {
         //mark which variant is currently specified for use by otherwise identical block entity renderers
         if (EMF.testForForgeLoadingError()) return;
 
-                EMFManager.getInstance().currentBlockEntityTypeLoading = type;
-                EMFManager.getInstance().currentSpecifiedModelLoading.set(UEntityTypes.getSpecifiedModel(type));
+        EMFManager.getInstance().currentBlockEntityTypeLoading = type;
+        EMFManager.getInstance().currentSpecifiedModelLoading.set(UEntityTypes.getSpecifiedModel(type));
 
-                emf$renderers.add(EMFManager.getInstance().currentSpecifiedModelLoading.get());
-                if (EMF.config().getConfig().logModelCreationData)
-                    EMFUtils.log("Seeing block entity renderer init for: " + EMFManager.getInstance().currentSpecifiedModelLoading.get());
-            };
+        emf$renderers.add(EMFManager.getInstance().currentSpecifiedModelLoading.get());
+        if (EMF.config().getConfig().logModelCreationData)
+            EMFUtils.log("Seeing block entity renderer init for: " + EMFManager.getInstance().currentSpecifiedModelLoading.get());
     }
 }
