@@ -32,6 +32,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import traben.entity_model_features.models.IEMFModel;
 import traben.entity_model_features.models.animation.state.EMFState;
+import traben.entity_model_features.models.parts.EMFModelPartRoot;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -120,7 +121,14 @@ public abstract class MixinStuckArrowsFeatureRenderer
                 for(int j = 0; j < i; ++j) {
                     Random partRand = new Random(j);
                     poseStack.pushPose();
-                    Pair<ModelPart,Runnable> modelPart = emf$bestFromListMutable(new ArrayList<>(root.getAllVanillaPartsEMF()), partRand, poseStack, true);
+
+                    //#if MC >= 1.21.2
+                    List<ModelPart> list = new ArrayList<>(List.of(root));
+                    //#else
+                    //$$ List<ModelPart> list = new ArrayList<>(root.getAllVanillaPartsEMF());
+                    //#endif
+
+                    Pair<ModelPart,Runnable> modelPart = emf$bestFromListMutable(list, partRand, poseStack, true);
                     if (modelPart == null) {
                         EMFState.isInGroundOverride = false;
                         poseStack.popPose();
