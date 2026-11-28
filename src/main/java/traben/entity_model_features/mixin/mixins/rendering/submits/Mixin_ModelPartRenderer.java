@@ -23,7 +23,6 @@ public class Mixin_ModelPartRenderer {
     private void emf$initRender(final CallbackInfo ci, @Local SubmitNodeStorage.ModelPartSubmit modelSubmit) {
         EMFManager.getInstance().entityRenderCount++;
 
-
         if (modelSubmit.modelPart() instanceof EMFModelPartVanilla vanilla && vanilla.isPlayerArm) {
             if (Minecraft.getInstance().player != null) {
                 EMFState.modelVariationIgnoresVisibility = true;

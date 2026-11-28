@@ -30,9 +30,11 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import traben.entity_model_features.EMF;
 import traben.entity_model_features.models.IEMFModel;
 import traben.entity_model_features.models.animation.state.EMFState;
 import traben.entity_model_features.models.parts.EMFModelPartRoot;
+import traben.entity_model_features.models.parts.EMFModelPartVanilla;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -98,7 +100,8 @@ public abstract class MixinStuckArrowsFeatureRenderer
             //#endif
     ) {
         EMFState.isInGroundOverride = true;
-        if(((IEMFModel)this.getParentModel()).emf$isEMFModel()){
+        //noinspection deprecation
+        if(((IEMFModel)this.getParentModel()).emf$isEMFModel() && EMF.enableStuckArrowMixin){
             ci.cancel();
 
             var root = ((IEMFModel) this.getParentModel()).emf$getEMFRootModel();
@@ -127,6 +130,15 @@ public abstract class MixinStuckArrowsFeatureRenderer
                     //#else
                     //$$ List<ModelPart> list = new ArrayList<>(root.getAllVanillaPartsEMF());
                     //#endif
+
+                    // For the ISMAH mod
+                    if (EMFState.isInHand) {
+                        for (EMFModelPartVanilla part : root.getAllVanillaPartsEMF()) {
+                            if (part.isPlayerArm) {
+                                list = new ArrayList<>(List.of(part));
+                            }
+                        }
+                    }
 
                     Pair<ModelPart,Runnable> modelPart = emf$bestFromListMutable(list, partRand, poseStack, true);
                     if (modelPart == null) {

@@ -39,6 +39,10 @@ public class EMF {
     public static boolean tempDisableModelModifications = false;
     public static boolean isLoadingPhase = true;
 
+    @Deprecated
+    /// debug for the ISMAH dev
+    public static boolean enableStuckArrowMixin = true;
+
     private static TConfigHandler<EMFConfig> configHandler = null;
 
     public static TConfigHandler<EMFConfig> config() {

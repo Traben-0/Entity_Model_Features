@@ -57,11 +57,15 @@ public abstract class MixinPlayerEntityRenderer<AvatarlikeEntity extends Avatar 
 
 
     @Inject(method = "renderHand", at = @At(value = "HEAD"))
-    private void emf$setHandAnimState(CallbackInfo ci) {
+    private void emf$setHandAnimState(CallbackInfo ci, @Local(argsOnly = true) ModelPart modelPart) {
         // Before visibility checks
         var state = EMFEntityRenderState.manualPlayerState();
         state.setIsFirstPersonHand(true);
         ETFState.mount(state);
+        if (modelPart instanceof EMFModelPartVanilla vanilla) {
+            // flag this for later submit render (also used for pre 1.21.9 identification)
+            vanilla.isPlayerArm = true;
+        }
     }
     //#if MC >= 12109
     @Inject(method = "renderHand", at = @At(value = "INVOKE", target =
@@ -72,9 +76,7 @@ public abstract class MixinPlayerEntityRenderer<AvatarlikeEntity extends Avatar 
             //#endif
     ))
     private void emf$setHandAnims(CallbackInfo ci, @Local(argsOnly = true) ModelPart modelPart) {
-        // flag this for later submit render
         if (modelPart instanceof EMFModelPartVanilla vanilla) {
-            vanilla.isPlayerArm = true;
             // Position now for mods that need it
             vanilla.getRoot().animate();
         }
