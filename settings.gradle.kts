@@ -10,7 +10,7 @@ pluginManagement {
         maven("https://maven.neoforged.net/releases/")
     }
     plugins {
-        val egtVersion = "0.7.3"
+        val egtVersion = "0.7.4"
         id("gg.essential.multi-version.root") version egtVersion
         id("gg.essential.multi-version.api-validation") version egtVersion
     }
