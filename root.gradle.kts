@@ -56,7 +56,7 @@ preprocess {
     // next, then remap the main project to this and set the current to old
     //current.connectToVersion(12109, forge = false, neoforge = false)
 
-    null.connectToVersion(26_04_00, forge = false, neoforge = false)
+    null//TODO .connectToVersion(26_04_00, forge = false, neoforge = false)
         .connectToVersion(26_03_00)
         .connectToVersion(26_02_00)
         .connectToVersion(26_01_00)
