@@ -9,6 +9,7 @@
 - fixed a vertex buffer leak in 26.2+ that could cause growing lag spikes and an eventual crash (#597)
 - fixed model parts losing their sprite uvs or enchantment glint after a sibling part used a texture override in 1.20.6+
 - fixed an error while rendering a model part leaving the pose stack unbalanced and crashing the game (#577)
+- fixed ender dragon models with texture overrides crashing the game in 26.3+ (#608)
 
 [3.3.12]
 - Several optimizations to ASM animations, resulting in a notable fps increase with larger animations. Thanks to Wyvest on GitHub

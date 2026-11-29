@@ -271,7 +271,17 @@ public abstract class EMFModelPart extends ModelPart {
 
                 URenderTypeToVertexConsumer provider = etfVertexConsumer.etf$getProvider();
                 if (provider == null) return;
-                renderTextureOverrideWithoutReset(provider, matrices, light, overlay,
+
+                RenderType layerModified = EMFState.getLayerFromRecentFactoryOrETFOverrideOrTranslucent(textureOverride);
+                //#if MC >= 26.3
+                //$$ // 26.3+ draws translucent model submits in an OIT phase, a layer without OIT pipelines (e.g. the cutout
+                //$$ // body layer during the ender dragon's eyes submit) crashes the frame if requested there, so skip the override
+                //$$ if (isInOitPhase(originalLayer) && !layerModified.hasBlending()) {
+                //$$     // same as if this was an etf emissive pass, no render
+                //$$     return;
+                //$$ }
+                //#endif
+                renderTextureOverrideWithoutReset(provider, layerModified, matrices, light, overlay,
                         //#if MC >= 12100
                         k
                         //#else
@@ -297,16 +307,20 @@ public abstract class EMFModelPart extends ModelPart {
         //else cancel out render
     }
 
-    private void renderTextureOverrideWithoutReset(URenderTypeToVertexConsumer provider, PoseStack matrices, int light, int overlay,
+    //#if MC >= 26.3
+    //$$ // mirrors the phase choice in SubmitNodeCollection#submitModel
+    //$$ private static boolean isInOitPhase(RenderType layer) {
+    //$$     return layer.hasBlending() && !layer.forceSolidModelPhase();
+    //$$ }
+    //#endif
+
+    private void renderTextureOverrideWithoutReset(URenderTypeToVertexConsumer provider, RenderType layerModified, PoseStack matrices, int light, int overlay,
                                                    //#if MC >= 12100
                                                    final int k
                                                    //#else
                                                    //$$ float red, float green, float blue, float alpha
                                                    //#endif
     ){
-
-//        lastTextureOverride = EMFManager.getInstance().entityRenderCount;
-        RenderType layerModified = EMFState.getLayerFromRecentFactoryOrETFOverrideOrTranslucent(textureOverride);
         VertexConsumer newConsumer = provider.getBuffer(layerModified);
 
         renderLikeVanilla(matrices, newConsumer, light, overlay,
