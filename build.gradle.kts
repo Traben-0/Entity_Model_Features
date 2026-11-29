@@ -481,7 +481,7 @@ fun awToAt(entries: List<AwEntry>): List<String> {
 
 // The tests in src/unitTest are version independent, so the `unitTest` source set only exists for the main version
 // (1.21.9-fabric, see versions/mainProject), whose sources need no preprocessing. Other versions never see the tests.
-// They are not part of `build`/`check`, run them with: ./gradlew :1.21.9-fabric:unitTest
+// They are not part of `build`/`check`, run them with: ./gradlew :1.21.9-fabric:unitTest --configure-on-demand
 // The test environment stands in for Fabric Loader's directories, see EMFTestEnvironment
 if (platform.isFabric && platform.mcVersion == 1_21_09) {
     val main = sourceSets.main.get()

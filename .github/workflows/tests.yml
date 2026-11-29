@@ -1,4 +1,4 @@
-name: animation-unit-tests
+name: tests
 
 on:
   push:
@@ -7,7 +7,7 @@ on:
     paths: &test-paths
       - "src/main/java/traben/entity_model_features/models/animation/**"
       - "src/unitTest/**"
-      - ".github/workflows/animation-tests.yml"
+      - ".github/workflows/tests.yml"
   pull_request:
     paths: *test-paths
 
@@ -29,7 +29,7 @@ jobs:
         run: chmod +x ./gradlew
 
       - name: Run unit tests
-        run: ./gradlew :1.21.9-fabric:unitTest
+        run: ./gradlew :1.21.9-fabric:unitTest --configure-on-demand
 
       - name: Upload test report
         if: failure()

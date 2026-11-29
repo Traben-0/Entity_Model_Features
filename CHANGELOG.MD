@@ -1,5 +1,5 @@
 
-[??]
+[3.3.13]
 - chests (and other block entities) should now always use the default (1) model in the inventory
 - copper chests can now have their own models separate from regular chests via `copper_chest.jem`, `copper_chest_left.jem` & `copper_chest_right.jem` (also `copper_chest_large.jem`), falling back to the regular chest models when not present
 - fixed baby zombie piglin outer armor on 1.21.2-4
