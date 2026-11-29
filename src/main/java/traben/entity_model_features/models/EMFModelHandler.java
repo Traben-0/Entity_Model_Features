@@ -436,9 +436,15 @@ public class EMFModelHandler {
             case "salmon_small", "salmon_large" -> mobNameForFileAndMap.addFallbackModel("salmon");
             case "breeze_wind_charge" -> mobNameForFileAndMap.setMapIdAndAddFallbackModel("wind_charge");
             case "creaking_transient" -> mobNameForFileAndMap.setMapIdAndAddFallbackModel("creaking");
-            case "chest" -> mobNameForFileAndMap.setBoth(
-                    currentSpecifiedModelLoading.isBlank() ? "chest" : currentSpecifiedModelLoading, "chest")
-                        .resetCacheID();
+            case "chest" -> {
+                mobNameForFileAndMap.setBoth(
+                        currentSpecifiedModelLoading.isBlank() ? "chest" : currentSpecifiedModelLoading, "chest");
+                // copper chests share the regular chest renderer, so fall back to the regular chest model
+                if (currentSpecifiedModelLoading.equals("copper_chest")) {
+                    mobNameForFileAndMap.setMapIdAndAddFallbackModel("chest");
+                }
+                mobNameForFileAndMap.resetCacheID();
+            }
             case "conduit_cage" -> mobNameForFileAndMap.setBoth("conduit_cage").addFallbackModel("conduit");
             case "conduit_eye" -> mobNameForFileAndMap.setBoth("conduit_eye").addFallbackModel("conduit");
             case "conduit_shell" ->
@@ -623,6 +629,11 @@ public class EMFModelHandler {
             root.children = newChildren; // mutable
         }
         mobNameForFileAndMap.addFallbackModel(mobNameForFileAndMap.namespace, mobNameForFileAndMap.getfileName());
+        // copper chests share the regular chest renderer, so fall back to the regular chest models
+        if (currentSpecifiedModelLoading.equals("copper_chest")) {
+            mobNameForFileAndMap.addFallbackModel("chest_" + thisSide);
+            mobNameForFileAndMap.addFallbackModel("chest_large");
+        }
         mobNameForFileAndMap.setFileName(currentSpecifiedModelLoading + "_" + thisSide)
                 .resetCacheID();
     }
