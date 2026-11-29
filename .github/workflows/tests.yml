@@ -10,6 +10,7 @@ on:
       - ".github/workflows/tests.yml"
   pull_request:
     paths: *test-paths
+  workflow_dispatch:
 
 jobs:
   unit-test:
