@@ -328,7 +328,7 @@ private fun changelog(): String? {
 
 publishMods {
     // for specific version releases
-    //dryRun.set(mcVersion >= 1_21_02)
+    dryRun.set(mcVersion > 26_03_00) //TODO 26.4 release
 
     val changes = changelog()
     if (changes == null) {
