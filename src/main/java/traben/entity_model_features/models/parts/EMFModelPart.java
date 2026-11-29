@@ -32,7 +32,6 @@ import net.minecraft.util.ARGB;
 import java.util.*;
 import java.util.function.Consumer;
 
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.AABB;
@@ -283,27 +282,10 @@ public abstract class EMFModelPart extends ModelPart {
                 //reset render settings
                 provider.getBuffer(originalLayer);
             }else{
-                //could be a sprite originally, if so lets ignore trying to reset the texture at all to its original
-                //#if MC >= 26.2
-                //$$ URenderTypeToVertexConsumer provider = new URenderTypeToVertexConsumer(null) {
-                //$$     @Override
-                //$$     public VertexConsumer getBuffer(RenderType type) {
-                //$$         //TODO probably wrong investigate further
-                //$$         var draw = Minecraft.getInstance().gameRenderer.renderBuffers().stagedVertexBuffer().appendDraw(
-                //$$                 type.format(),
-                                //#if MC >= 26.3
-                                //$$ com.mojang.renderpearl.api.pipeline.PrimitiveTopology.QUADS
-                                //#else
-                                //$$ com.mojang.blaze3d.PrimitiveTopology.QUADS
-                                //#endif
-                //$$                 );
-                //$$         return Minecraft.getInstance().gameRenderer.renderBuffers().stagedVertexBuffer().getVertexBuilder(draw);
-                //$$     }
-                //$$ };
-                //#else
-                URenderTypeToVertexConsumer provider = new URenderTypeToVertexConsumer(Minecraft.getInstance().renderBuffers().bufferSource());
-                //#endif
-                renderTextureOverrideWithoutReset(provider, matrices, light, overlay,
+                // No ETF provider means we can't know which buffer source the caller's consumer belongs to.
+                // Requesting the override layer from some other source either invalidates the caller's in-progress
+                // builder, or puts the geometry in a batch drawn at the wrong time/pass, so skip the override instead.
+                renderLikeETF(matrices, vertices, light, overlay,
                         //#if MC >= 12100
                         k
                         //#else
@@ -361,65 +343,83 @@ public abstract class EMFModelPart extends ModelPart {
         if (this.visible) {
             if (!cubes.isEmpty() || !children.isEmpty()) {
                 matrices.pushPose();
-                this.translateAndRotate(matrices);
-                if (!this.skipDraw) {
-                    this.compile(matrices.last(), vertices, light, overlay,
-                            //#if MC >= 12100
-                            k
-                            //#else
-                            //$$ red, green, blue, alpha
-                            //#endif
-                    );
-                }
+                try {
+                    this.translateAndRotate(matrices);
+                    if (!this.skipDraw) {
+                        this.compile(matrices.last(), vertices, light, overlay,
+                                //#if MC >= 12100
+                                k
+                                //#else
+                                //$$ red, green, blue, alpha
+                                //#endif
+                        );
+                    }
 
-                for (ModelPart modelPart : children.values()) {
-                    modelPart.render(matrices, vertices, light, overlay,
-                            //#if MC >= 12100
-                            k
-                            //#else
-                            //$$ red, green, blue, alpha
-                            //#endif
-                    );
+                    for (ModelPart modelPart : children.values()) {
+                        modelPart.render(matrices, vertices, light, overlay,
+                                //#if MC >= 12100
+                                k
+                                //#else
+                                //$$ red, green, blue, alpha
+                                //#endif
+                        );
+                    }
+                } finally {
+                    matrices.popPose();
                 }
-
-                matrices.popPose();
             }
         }
     }
-//todo 1.21 or 1.20.6?
+
     //#if MC >= 12006
+    /// Since 1.21 requesting a different render type from a buffer source (or 26.2+ feature renderer group) mid-model,
+    /// as texture overrides and etf emissive/enchanted passes do, ends the caller's BufferBuilder and hands out a new one.
+    /// Parent and sibling parts still hold the old one and would throw "Not building!", so swap it for the current builder
+    /// of the same layer here. Wrappers are rebuilt around the replacement so their behaviour isn't lost.
+    /// Returns null if the consumer is stale and can't be recovered, in which case the part is skipped.
     private VertexConsumer testForBuildingException(VertexConsumer vertices) {
-        BufferBuilder testBuilding;
-        if (vertices instanceof BufferBuilder) {
-            testBuilding = (BufferBuilder) vertices;
-        } else if (vertices instanceof SpriteCoordinateExpander sprite && sprite.delegate instanceof BufferBuilder) {
-            testBuilding = (BufferBuilder) sprite.delegate;
-        }else
-        //#if MC < 26.2
-        if (vertices instanceof com.mojang.blaze3d.vertex.VertexMultiConsumer.Double dub && dub.second instanceof BufferBuilder) {
-            testBuilding = (BufferBuilder) dub.second;
-        } else
-        //#endif
-        {
-            //exit early if not a buffer builder
-            return vertices;
+        if (vertices instanceof BufferBuilder builder) {
+            return builder.building ? vertices : getReplacementBuilder(builder);
         }
+        if (vertices instanceof SpriteCoordinateExpander sprite && sprite.delegate instanceof BufferBuilder builder) {
+            if (builder.building) return vertices;
+            VertexConsumer replacement = getReplacementBuilder(builder);
+            if (replacement == null) return null;
+            return new SpriteCoordinateExpander(replacement,
+                    //#if MC >= 26.3
+                    //$$ sprite.mapping()
+                    //#else
+                    ((traben.entity_model_features.mixin.mixins.accessor.SpriteCoordinateExpanderAccessor) sprite).emf$getSprite()
+                    //#endif
+            );
+        }
+        //#if MC < 26.2
+        if (vertices instanceof com.mojang.blaze3d.vertex.VertexMultiConsumer.Double dub && dub.second instanceof BufferBuilder builder) {
+            if (builder.building) return vertices;
+            VertexConsumer replacement = getReplacementBuilder(builder);
+            if (replacement == null) return null;
+            // keep the first consumer, typically the glint layer, which uses a fixed buffer and so isn't invalidated
+            return com.mojang.blaze3d.vertex.VertexMultiConsumer.create(
+                    ((traben.entity_model_features.mixin.mixins.accessor.VertexMultiConsumerDoubleAccessor) dub).emf$getFirst(),
+                    replacement);
+        }
+        //#endif
+        //not a consumer we know how to test, use as is
+        return vertices;
+    }
 
-
-        if (testBuilding != null && !testBuilding.building){
-            if (testBuilding instanceof ETFVertexConsumer etf
-                    && etf.etf$getRenderLayer() != null
-                    && etf.etf$getProvider() != null){
-                ETFState.pushRenderLayerModifyState(false);
-
-                vertices = etf.etf$getProvider().getBuffer(etf.etf$getRenderLayer());
-
+    private static @Nullable VertexConsumer getReplacementBuilder(BufferBuilder stale) {
+        if (stale instanceof ETFVertexConsumer etf
+                && etf.etf$getRenderLayer() != null
+                && etf.etf$getProvider() != null) {
+            ETFState.pushRenderLayerModifyState(false);
+            try {
+                return etf.etf$getProvider().getBuffer(etf.etf$getRenderLayer());
+            } finally {
                 ETFState.popRenderLayerModifyState();
-            }else {
-                return null;
             }
         }
-        return vertices;
+        return null;
     }
     //#endif
 
@@ -433,7 +433,6 @@ public abstract class EMFModelPart extends ModelPart {
                        //#endif
     ) {
 
-        //todo 1.21 or 1.20.6?
         //#if MC >= 12006
         vertices = testForBuildingException(vertices);
         if (vertices == null) return;
@@ -442,18 +441,28 @@ public abstract class EMFModelPart extends ModelPart {
         //etf ModelPartMixin copy
         ETFState.currentModelPartDepth++;
 
-        renderLikeVanilla(matrices, vertices, light, overlay,
-                //#if MC >= 12100
-                k
-                //#else
-                //$$ red, green, blue, alpha
-                //#endif
-        );
+        try {
+            renderLikeVanilla(matrices, vertices, light, overlay,
+                    //#if MC >= 12100
+                    k
+                    //#else
+                    //$$ red, green, blue, alpha
+                    //#endif
+            );
+        } catch (RuntimeException e) {
+            // keep the depth balanced
+            if (ETFState.currentModelPartDepth != 1) {
+                ETFState.currentModelPartDepth--;
+            } else {
+                ETFState.currentModelPartDepth = 0;
+            }
+            throw e;
+        }
 
         //etf ModelPartMixin copy
         if (ETFState.currentModelPartDepth != 1) {
             ETFState.currentModelPartDepth--;
-        } else {
+        } else try {
             //top level model so try special rendering
             if (ETFState.isStateActive()
                     && vertices instanceof ETFVertexConsumer etfVertexConsumer) {
@@ -484,6 +493,7 @@ public abstract class EMFModelPart extends ModelPart {
                     }
                 }
             }
+        } finally {
             //ensure model count is reset
             ETFState.currentModelPartDepth = 0;
         }
@@ -493,36 +503,39 @@ public abstract class EMFModelPart extends ModelPart {
         if (this.visible) {
             if (!cubes.isEmpty() || !children.isEmpty()) {
                 matrices.pushPose();
-                this.translateAndRotate(matrices);
-                if (!this.skipDraw) {
-                    for (Cube cuboid : cubes) {
-                        AABB box = new AABB(cuboid.minX / 16, cuboid.minY / 16, cuboid.minZ / 16, cuboid.maxX / 16, cuboid.maxY / 16, cuboid.maxZ / 16);
+                try {
+                    this.translateAndRotate(matrices);
+                    if (!this.skipDraw) {
+                        for (Cube cuboid : cubes) {
+                            AABB box = new AABB(cuboid.minX / 16, cuboid.minY / 16, cuboid.minZ / 16, cuboid.maxX / 16, cuboid.maxY / 16, cuboid.maxZ / 16);
 
-                        var adds = ((IEMFCuboidDataSupplier) cuboid).emf$getSizeAdd();
-                        if (adds != null) {
-                            if (adds[0] != 0 || adds[1] != 0 || adds[2] != 0) {
-                                box = box.inflate(adds[0] / 16, adds[1] / 16, adds[2] / 16);
+                            var adds = ((IEMFCuboidDataSupplier) cuboid).emf$getSizeAdd();
+                            if (adds != null) {
+                                if (adds[0] != 0 || adds[1] != 0 || adds[2] != 0) {
+                                    box = box.inflate(adds[0] / 16, adds[1] / 16, adds[2] / 16);
+                                }
                             }
-                        }
-                        box = box.inflate(0.0001);
+                            box = box.inflate(0.0001);
 
-                        var col = debugBoxColor();
-                        //#if MC >= 12111
-                        //$$ EMFUtils.renderLineBox(matrices.last(), vertices, box, col[0], col[1], col[2], alpha);
-                        //#elseif MC >= 12109
-                        ShapeRenderer.renderLineBox(matrices.last(), vertices, box, col[0], col[1], col[2], alpha);
-                        //#elseif MC >= 12102
-                        //$$ ShapeRenderer.renderLineBox(matrices, vertices, box, col[0], col[1], col[2], alpha);
-                        //#else
-                        //$$ LevelRenderer.renderLineBox(matrices, vertices, box, col[0], col[1], col[2], alpha);
-                        //#endif
+                            var col = debugBoxColor();
+                            //#if MC >= 12111
+                            //$$ EMFUtils.renderLineBox(matrices.last(), vertices, box, col[0], col[1], col[2], alpha);
+                            //#elseif MC >= 12109
+                            ShapeRenderer.renderLineBox(matrices.last(), vertices, box, col[0], col[1], col[2], alpha);
+                            //#elseif MC >= 12102
+                            //$$ ShapeRenderer.renderLineBox(matrices, vertices, box, col[0], col[1], col[2], alpha);
+                            //#else
+                            //$$ LevelRenderer.renderLineBox(matrices, vertices, box, col[0], col[1], col[2], alpha);
+                            //#endif
+                        }
                     }
+                    for (ModelPart modelPart : children.values()) {
+                        if (modelPart instanceof EMFModelPart emf)
+                            emf.renderBoxes(matrices, vertices, alpha);
+                    }
+                } finally {
+                    matrices.popPose();
                 }
-                for (ModelPart modelPart : children.values()) {
-                    if (modelPart instanceof EMFModelPart emf)
-                        emf.renderBoxes(matrices, vertices, alpha);
-                }
-                matrices.popPose();
             }
         }
     }

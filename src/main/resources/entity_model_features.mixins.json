@@ -24,6 +24,8 @@
     "accessor.CuboidAccessor",
     "accessor.MinecraftClientAccessor",
     "accessor.Mixin_GuiEntityTester",
+    "accessor.SpriteCoordinateExpanderAccessor",
+    "accessor.VertexMultiConsumerDoubleAccessor",
     "exporting.MixinBabyModelTransform",
     "exporting.MixinEntityModelSet",
     "exporting.MixinMeshTransformer",
