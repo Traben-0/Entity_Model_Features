@@ -7,10 +7,10 @@
 - fixed LOD frame skipping NPE race condition
 - fixed arrows stuck in players not always following the player model animations
 - fixed certain gui animations jittering in pre 1.21.2
-- fixed first person stuck arrows with the ISMAH mod
-- fixed a vertex buffer leak in 26.2+ that could cause growing lag spikes and an eventual crash (#597)
-- fixed model parts losing their sprite uvs or enchantment glint after a sibling part used a texture override in 1.20.6+
-- fixed an error while rendering a model part leaving the pose stack unbalanced and crashing the game (#577)
+- fixed first person stuck arrows with the ISMAH mod when a player model was used
+- fixed a memory leak in 26.2+ (#597)
+- fixed model parts losing their enchantment glint after a sibling part used a texture override in 1.20.6+
+- fixed a crash (#577)
 - fixed ender dragon models with texture overrides crashing the game in 26.3+ (#608)
 
 [3.3.12]
