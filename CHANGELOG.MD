@@ -1,7 +1,6 @@
 
 [3.3.14]
 - fix crash on pre 1.21.2
-- 
 
 [3.3.13]
 - readded original Forge support for 26.x
