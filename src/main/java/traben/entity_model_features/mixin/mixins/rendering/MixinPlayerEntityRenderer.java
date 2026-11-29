@@ -57,7 +57,7 @@ public abstract class MixinPlayerEntityRenderer<AvatarlikeEntity extends Avatar 
 
 
     @Inject(method = "renderHand", at = @At(value = "HEAD"))
-    private void emf$setHandAnimState(CallbackInfo ci, @Local(argsOnly = true) ModelPart modelPart) {
+    private void emf$setHandAnimState(CallbackInfo ci, @Local(argsOnly = true, ordinal = 0) ModelPart modelPart) {
         // Before visibility checks
         var state = EMFEntityRenderState.manualPlayerState();
         state.setIsFirstPersonHand(true);
