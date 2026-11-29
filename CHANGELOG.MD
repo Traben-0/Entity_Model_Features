@@ -1,4 +1,7 @@
 
+[3.3.15]
+- fixed vanilla parts, not declared in the jem file, not rendering in 3.3.13
+
 [3.3.14]
 - fix crash on pre 1.21.2
 
