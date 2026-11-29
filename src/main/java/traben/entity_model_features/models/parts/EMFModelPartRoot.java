@@ -118,7 +118,8 @@ public class EMFModelPartRoot extends EMFModelPartVanilla {
     private void registerModelRunnableWithEntityTypeContext() {
         //noinspection deprecation
         var entity = EMFState.state();
-        if (entity != null) { // await a valid entity
+        // await a valid entity
+        if (entity != null && !entity.isLevellessBlockEntity()) {
             String type = entity.typeString();
 
             if (registeredSet.contains(type)) return;

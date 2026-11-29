@@ -144,7 +144,7 @@ public class EMF {
 
             EMFModelPartRoot emfRoot = vanilla.model().root() instanceof EMFModelPartRoot ? (EMFModelPartRoot) vanilla.model().root() : null;
             if (emfRoot != null) {
-                data.data.put("modelVariant", emfRoot.currentModelVariant);
+                data.data.put("modelVariant", state != null && state.isLevellessBlockEntity() ? 1 : emfRoot.currentModelVariant);
             }
         });
 

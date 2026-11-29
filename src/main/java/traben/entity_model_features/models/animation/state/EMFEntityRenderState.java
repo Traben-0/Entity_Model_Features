@@ -159,6 +159,14 @@ public interface EMFEntityRenderState extends ETFEntityRenderState {
     boolean skipModelVariate();
     void setSkipModelVariate(boolean value);
 
+    // A block entity being rendered without a level, i.e. as an item in the inventory.
+    default boolean isLevellessBlockEntity() {
+        return isBlockEntity()
+                && emfEntity() instanceof net.minecraft.world.level.block.entity.BlockEntity blockEntity
+                && !blockEntity.hasLevel()
+                && !EMFState.isInItemFrame && !EMFState.isInHand && !EMFState.isOnHead;
+    }
+
     boolean isSubmit();
     void setSubmit(boolean set);
 
@@ -300,16 +308,20 @@ public interface EMFEntityRenderState extends ETFEntityRenderState {
             if (!skipModelVariate() || playerNeedsReset) {
                 Set<EMFModelPartRoot> roots = EMFManager.getInstance().rootPartsPerEntityTypeForVariation.get(typeString());
                 if (roots != null) {
-                    if (!skipModelVariate()) {
-                        if (EMFState.isEntityForcedToVanillaModel(this)) {
-                            roots.forEach(root -> root.setVariantStateTo(0));
-                        } else {
-                            roots.forEach(root -> root.doVariantCheck(this));
+                    if (isLevellessBlockEntity()) {
+                        roots.forEach(root -> root.setVariantStateTo(1));
+                    } else {
+                        if (!skipModelVariate()) {
+                            if (EMFState.isEntityForcedToVanillaModel(this)) {
+                                roots.forEach(root -> root.setVariantStateTo(0));
+                            } else {
+                                roots.forEach(root -> root.doVariantCheck(this));
+                            }
                         }
-                    }
 
-                    if (playerNeedsReset) {
-                        roots.forEach(EMFModelPartRoot::resetVanillaPartsToDefaults);
+                        if (playerNeedsReset) {
+                            roots.forEach(EMFModelPartRoot::resetVanillaPartsToDefaults);
+                        }
                     }
                 }
             }
