@@ -579,6 +579,7 @@ public abstract class EMFModelPart extends ModelPart {
         try {
         //#endif
             for (Cube cuboid : cubes) {
+                //#if MC < 12002
                 //$$ if (cuboid.getClass() == Cube.class
                 //$$         && EMFSodiumVertexWriter.write(cuboid.polygons, pose, vertexConsumer, i, j, red, green, blue, alpha)) {
                 //$$     continue;
