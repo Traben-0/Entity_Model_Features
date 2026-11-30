@@ -356,10 +356,13 @@ public abstract class EMFModelPart extends ModelPart {
     ) {
         if (this.visible) {
             if (!cubes.isEmpty() || !children.isEmpty()) {
+                //#if MC < 12002
+                //$$ final boolean recycling = EMFPoseStackRecycling.begin(matrices);
+                //#endif
                 matrices.pushPose();
                 try {
                     this.translateAndRotate(matrices);
-                    if (!this.skipDraw) {
+                    if (!this.skipDraw && !cubes.isEmpty()) {
                         this.compile(matrices.last(), vertices, light, overlay,
                                 //#if MC >= 12100
                                 k
@@ -380,6 +383,11 @@ public abstract class EMFModelPart extends ModelPart {
                     }
                 } finally {
                     matrices.popPose();
+                    //#if MC < 12002
+                    //$$ if (recycling) {
+                    //$$     EMFPoseStackRecycling.end(matrices);
+                    //$$ }
+                    //#endif
                 }
             }
         }
@@ -571,6 +579,11 @@ public abstract class EMFModelPart extends ModelPart {
         try {
         //#endif
             for (Cube cuboid : cubes) {
+                //$$ if (cuboid.getClass() == Cube.class
+                //$$         && EMFSodiumVertexWriter.write(cuboid.polygons, pose, vertexConsumer, i, j, red, green, blue, alpha)) {
+                //$$     continue;
+                //$$ }
+                //#endif
                 cuboid.compile(pose, vertexConsumer, i, j,
                         //#if MC >= 12100
                         k
