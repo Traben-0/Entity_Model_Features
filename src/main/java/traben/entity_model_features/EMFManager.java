@@ -119,7 +119,7 @@ public class EMFManager {
 
     public ArrayList<String> getResourcePackList() {
         if (KNOWN_RESOURCEPACK_ORDER.isEmpty()) {
-            var list = Minecraft.getInstance().getResourceManager().listPacks().toList();
+            var list = EMFResourceCaching.getResourceManager().listPacks().toList();
             for (final PackResources pack : list) {
                 this.KNOWN_RESOURCEPACK_ORDER.add(pack.packId());
             }

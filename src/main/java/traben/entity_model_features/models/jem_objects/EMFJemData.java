@@ -14,7 +14,6 @@ import traben.entity_model_features.models.EMFModel_ID;
 import java.util.*;
 import java.util.regex.Pattern;
 
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
 import net.minecraft.resources.ResourceLocation;
 
@@ -113,7 +112,7 @@ public class EMFJemData {
                 //#endif
             ) {
                 ResourceLocation possibleResource = EMFUtils.res(pathTest);
-                if (EMFResourceCaching.resourceExists(Minecraft.getInstance().getResourceManager(), possibleResource)) {
+                if (EMFResourceCaching.resourceExists(EMFResourceCaching.getResourceManager(), possibleResource)) {
                     return possibleResource;
                 }
             } else {

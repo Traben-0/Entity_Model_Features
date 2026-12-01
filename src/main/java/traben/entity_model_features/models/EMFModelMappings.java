@@ -1546,9 +1546,11 @@ public class EMFModelMappings {
 
         //find unmodified model
         var layer = EMFManager.getInstance().cache_LayersByModelName.get(mobId.getCacheID());
-        if(layer != null){
-            var unModifiedModel = ((IEMFUnmodifiedLayerRootGetter) Minecraft.getInstance().getEntityModels())
-                    .emf$getUnmodifiedRoots().get(layer.second());
+        // the game is not running in unit tests
+        var minecraft = Minecraft.getInstance();
+        if (layer != null && minecraft != null
+                && minecraft.getEntityModels() instanceof IEMFUnmodifiedLayerRootGetter unmodifiedRootGetter) {
+            var unModifiedModel = unmodifiedRootGetter.emf$getUnmodifiedRoots().get(layer.second());
             if (unModifiedModel != null) {
                 originalModel = unModifiedModel.bakeRoot();
             }

@@ -1,7 +1,6 @@
 package traben.entity_model_features.models.parts;
 
 
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.ApiStatus;
@@ -253,7 +252,7 @@ public class EMFModelPartRoot extends EMFModelPartVanilla {
 
         if(printing) EMFUtils.log(" > checking properties file: " + propertyID + " for: " + thisDirectoryFileName + ".jem");
 
-        var resourceManager = Minecraft.getInstance().getResourceManager();
+        var resourceManager = EMFResourceCaching.getResourceManager();
         boolean exists = EMFResourceCaching.resourceExists(resourceManager, propertyID);
 
         //try fallback properties

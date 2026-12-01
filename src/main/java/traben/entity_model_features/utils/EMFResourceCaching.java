@@ -1,7 +1,10 @@
 package traben.entity_model_features.utils;
 
+import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
+import org.jetbrains.annotations.ApiStatus;
+import org.jetbrains.annotations.Nullable;
 import traben.entity_model_features.EMFException;
 
 import java.util.Map;
@@ -10,6 +13,21 @@ import java.util.concurrent.ConcurrentHashMap;
 public class EMFResourceCaching {
     public static final Map<String, Boolean> RESOURCE_EXISTENCE_CACHE = new ConcurrentHashMap<>();
     private static boolean isPopulated = false;
+
+    private static @Nullable ResourceManager resourceManagerOverride = null;
+
+    /** The resource manager EMF loads models from, this is the game's unless overridden for unit tests. */
+    public static ResourceManager getResourceManager() {
+        var override = resourceManagerOverride;
+        return override != null ? override : Minecraft.getInstance().getResourceManager();
+    }
+
+    /** Replaces the game's resource manager, for unit tests only. {@code null} restores the game's. */
+    @ApiStatus.Internal
+    public static void setResourceManagerOverride(@Nullable ResourceManager resourceManager) {
+        resourceManagerOverride = resourceManager;
+        clearCache();
+    }
 
     public static void clearCache() {
         RESOURCE_EXISTENCE_CACHE.clear();

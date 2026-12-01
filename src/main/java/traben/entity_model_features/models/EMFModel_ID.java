@@ -142,12 +142,20 @@ public class EMFModel_ID implements Comparable<EMFModel_ID> {
                 throw new EMFException("Invalid fallback model file name: " + fileName);
             }
         }
+        var fallback = new FallbackModel(namespace, fileName);
+        // trying the same model twice is pointless, keep only the earliest position
         if (first) {
+            fallBackModels.remove(fallback);
             //noinspection SequencedCollectionMethodCanBeUsed
-            fallBackModels.add(0, new FallbackModel(namespace, fileName));
-        } else {
-            fallBackModels.add(new FallbackModel(namespace, fileName));
+            fallBackModels.add(0, fallback);
+        } else if (!fallBackModels.contains(fallback)) {
+            fallBackModels.add(fallback);
         }
+        return this;
+    }
+
+    public EMFModel_ID clearFallbackModels() {
+        fallBackModels.clear();
         return this;
     }
 
@@ -216,15 +224,17 @@ public class EMFModel_ID implements Comparable<EMFModel_ID> {
     public void finishAndPrepAutomatedFallbacks() throws EMFException {
 
         //validate namespaces which may have been injected earlier by block entity factories
+        boolean namespaceFromFileName = false;
         if (getfileName().contains(":")) {
             var split = fileName.split(":");
             if (split.length == 2) {
                 assertNamespaceAndCreateDeprecatedModdedFileName(split[0], split[1]);
+                namespaceFromFileName = true;
             }
         }
 
-        //create old deprecated modded directory as fallback
-        if (!"minecraft".equals(namespace)) {
+        //create old deprecated modded directory as fallback, unless just done above
+        if (!namespaceFromFileName && !"minecraft".equals(namespace)) {
             assertNamespaceAndCreateDeprecatedModdedFileName(namespace, fileName);
         }
 

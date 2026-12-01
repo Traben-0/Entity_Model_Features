@@ -1,7 +1,6 @@
 package traben.entity_model_features.utils;
 
 
-import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
@@ -29,7 +28,7 @@ public class EMFDirectoryHandler {
         //find the actual directory for this model file
         //we have to check all to ascertain the resource pack with highest priority
 
-        var resources = Minecraft.getInstance().getResourceManager();
+        var resources = EMFResourceCaching.getResourceManager();
 
         var emfDirResource = getResourceOrNull(resources, EMF, printing);
         var emfSubDirResource = getResourceOrNull(resources, EMF_SUB, printing);
@@ -169,7 +168,7 @@ public class EMFDirectoryHandler {
 
         //return emf dir if file exists
         var sameDir = EMFUtils.res(first.getAsDirectory(namespace, rawFileName).replaceFirst(rawFileName + "$", jpmOrVariantFileNameWithSuffixAndFileType));
-        var resources = Minecraft.getInstance().getResourceManager();
+        var resources = EMFResourceCaching.getResourceManager();
         if (EMFResourceCaching.resourceExists(resources, sameDir)) {
             return sameDir;
         }

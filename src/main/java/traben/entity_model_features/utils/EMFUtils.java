@@ -214,7 +214,7 @@ public class EMFUtils {
     public static EMFPartData readModelPart(ResourceLocation location) {
         boolean print = EMF.config().getConfig().logModelCreationData;
         try {
-            var manager = Minecraft.getInstance().getResourceManager();
+            var manager = EMFResourceCaching.getResourceManager();
             if (!EMFResourceCaching.resourceExists(manager, location)) {
                 if (print) log("jpm failed " + location + " does not exist", false);
                 return null;

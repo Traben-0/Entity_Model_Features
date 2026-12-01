@@ -4,7 +4,6 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import it.unimi.dsi.fastutil.Pair;
 import net.minecraft.ResourceLocationException;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.resources.ResourceLocation;
@@ -70,7 +69,8 @@ public class EMFModelHandler {
         return EMFManager.getInstance().getModelHandler();
     }
 
-    private boolean isLayerCreationSpammed(final ModelLayerLocation layer) {
+    // package-private for unit tests
+    boolean isLayerCreationSpammed(final ModelLayerLocation layer) {
         int previousAttempts = amountOfLayerAttempts.merge(layer, 1, Integer::sum);
         if (previousAttempts <= 100) return false;
         if (previousAttempts == 101) {
@@ -167,7 +167,7 @@ public class EMFModelHandler {
             if (config.isModelDisabled(mobNameForFileAndMap.getMapId())) {
                 if (printing)
                     EMFUtils.logWarn(" > Vanilla model used for: [" + mobNameForFileAndMap + "], because it is disabled in EMF's settings or via the API.");//original name
-                ((IEMFModelNameContainer) root).emf$insertKnownMappings(mobNameForFileAndMap);
+                insertKnownMappings(root, mobNameForFileAndMap);
                 return root;
             }
 
@@ -234,12 +234,12 @@ public class EMFModelHandler {
             }
 
             if (printing) EMFUtils.logWarn(" > Vanilla model used for: " + mobNameForFileAndMap);
-            ((IEMFModelNameContainer) root).emf$insertKnownMappings(mobNameForFileAndMap);
+            insertKnownMappings(root, mobNameForFileAndMap);
             return root;
         } catch (Exception e) {
             EMFUtils.logWarn("default model returned for " + layer + " due to exception: " + e);
             e.printStackTrace();
-            ((IEMFModelNameContainer) root).emf$insertKnownMappings(mobNameForFileAndMap);
+            insertKnownMappings(root, mobNameForFileAndMap);
             EMFException.recordException(e);
             return root;
         }
@@ -285,6 +285,11 @@ public class EMFModelHandler {
         return emfRoot;
     }
 
+    private static void insertKnownMappings(final ModelPart root, final EMFModel_ID modelId) {
+        // always true in game thanks to MixinModelPart, but not in unit tests where mixins are not applied
+        if (root instanceof IEMFModelNameContainer container) container.emf$insertKnownMappings(modelId);
+    }
+
     private static void hideArmorStandHat(final EMFModelPartRoot emfRoot) {
         try {
             //#if MC >= 1.21.2
@@ -300,7 +305,8 @@ public class EMFModelHandler {
         } catch (Exception ignored) {}
     }
 
-    private void remapVanillaModelId(
+    // package-private for unit tests
+    void remapVanillaModelId(
             final EMFModel_ID mobNameForFileAndMap,
             final String originalLayerName,
             final boolean isMainLayer,
@@ -464,8 +470,18 @@ public class EMFModelHandler {
             case "llama", "llama_baby" -> traderLlamaHappened = false;
             case "llama_decor" ->
                     mobNameForFileAndMap.setBoth(traderLlamaHappened ? "trader_llama_decor" : "llama_decor").resetCacheID();
-            case "llama_baby_decor" ->
-                    mobNameForFileAndMap.setBoth(traderLlamaHappened ? "trader_llama_baby_decor" : "llama_baby_decor").resetCacheID();
+            case "llama_baby_decor" -> {
+                if (traderLlamaHappened) {
+                    // replace the regular llama baby fallbacks, trader llamas should fall back to trader llama models
+                    mobNameForFileAndMap.setBoth("trader_llama_baby_decor").clearFallbackModels();
+                    //#if MC < 26.1
+                    mobNameForFileAndMap.addFallbackModel("trader_llama_decor");
+                    //#endif
+                } else {
+                    mobNameForFileAndMap.setBoth("llama_baby_decor");
+                }
+                mobNameForFileAndMap.resetCacheID();
+            }
             case "chest_minecart", "command_block_minecart", "spawner_minecart", "tnt_minecart",
                  "furnace_minecart", "hopper_minecart" ->
                     mobNameForFileAndMap.setMapIdAndAddFallbackModel("minecart");
@@ -648,7 +664,7 @@ public class EMFModelHandler {
         final boolean print = EMF.config().getConfig().logModelCreationData;
         try {
             var jemLoc = EMFUtils.res(pathOfJem);
-            var resourceManager = Minecraft.getInstance().getResourceManager();
+            var resourceManager = EMFResourceCaching.getResourceManager();
             if (!EMFResourceCaching.resourceExists(resourceManager, jemLoc)) {
                 if (print) EMFUtils.log(pathOfJem + ", .jem read failed " + pathOfJem + " does not exist", false);
                 return null;
