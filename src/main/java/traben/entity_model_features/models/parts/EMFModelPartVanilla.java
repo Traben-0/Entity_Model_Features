@@ -18,6 +18,7 @@ public class EMFModelPartVanilla extends EMFModelPartWithState {
     final String name;
     final boolean isOptiFinePartSpecified;
     final Set<Integer> hideInTheseStates = new HashSet<>();
+    private int hideCache = -1;
 
     public boolean isPlayerArm = false;
 
@@ -109,20 +110,27 @@ public class EMFModelPartVanilla extends EMFModelPartWithState {
                        //$$ float red, float green, float blue, float alpha
                        //#endif
     ) {
+        final int variant = currentModelVariant;
+        int cache = hideCache;
+        if (cache >> 1 != variant) {
+            cache = variant << 1 | (hideInTheseStates.contains(variant) ? 1 : 0);
+            hideCache = cache;
+        }
         //ignore non optifine specified parts when not vanilla variant
-        if (!hideInTheseStates.contains(currentModelVariant)){
-                super.render(matrices, vertices, light, overlay,
-                        //#if MC >= 12100
-                        k
-                        //#else
-                        //$$ red, green, blue, alpha
-                        //#endif
-                );
+        if ((cache & 1) == 0) {
+            super.render(matrices, vertices, light, overlay,
+                    //#if MC >= 12100
+                    k
+                    //#else
+                    //$$ red, green, blue, alpha
+                    //#endif
+            );
         }
     }
 
     public void setHideInTheseStates(int variant) {
         hideInTheseStates.add(variant);
+        hideCache = -1;
         children.values().forEach((part) -> {
             if (part instanceof EMFModelPartVanilla vanilla && !vanilla.isOptiFinePartSpecified)
                 vanilla.setHideInTheseStates(variant);
