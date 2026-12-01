@@ -1,6 +1,7 @@
 package traben.entity_model_features.models.animation.math.asm;
 
 import org.objectweb.asm.MethodVisitor;
+import org.objectweb.asm.tree.MethodNode;
 import traben.entity_model_features.models.animation.math.EMFMathException;
 
 import java.util.ArrayList;
@@ -11,6 +12,8 @@ import java.util.Map;
 import java.util.Set;
 import java.util.Stack;
 
+import static org.objectweb.asm.Opcodes.ACC_PRIVATE;
+import static org.objectweb.asm.Opcodes.ACC_STATIC;
 import static org.objectweb.asm.Opcodes.ALOAD;
 import static org.objectweb.asm.Opcodes.BALOAD;
 import static org.objectweb.asm.Opcodes.BASTORE;
@@ -34,6 +37,40 @@ public class ASMVariableHandler {
     private final Set<String> writeVarNames = new HashSet<>();
 
     private int localVarIndex = 1;
+
+    // The class currently being compiled, and extra static methods to add to it, see newHelperMethod()
+    private String ownerInternalName = null;
+    private final List<MethodNode> helperMethods = new ArrayList<>();
+
+    /**
+     * Starts compiling a new class, clearing any helper methods made for a previous one.
+     */
+    public void startClass(String internalName) {
+        ownerInternalName = internalName;
+        helperMethods.clear();
+    }
+
+    public String getOwnerInternalName() {
+        if (ownerInternalName == null) throw new IllegalStateException("no class is being compiled");
+        return ownerInternalName;
+    }
+
+    /**
+     * Creates a private static method in the class being compiled, that takes the same ({@code float[]}, {@code boolean[]})
+     * variable arrays as the main method, so expressions visited into it can read and write variables as usual.
+     * Useful for code that needs an empty operand stack, such as try/catch blocks.
+     *
+     * @param returnDescriptor the method's return type descriptor, e.g. {@code F}
+     */
+    public MethodNode newHelperMethod(String returnDescriptor) {
+        var method = new MethodNode(ACC_PRIVATE | ACC_STATIC, "helper" + helperMethods.size(), "([F[Z)" + returnDescriptor, null, null);
+        helperMethods.add(method);
+        return method;
+    }
+
+    public List<MethodNode> getHelperMethods() {
+        return helperMethods;
+    }
 
     public int getLocalVarIndex() {
         return ++localVarIndex;

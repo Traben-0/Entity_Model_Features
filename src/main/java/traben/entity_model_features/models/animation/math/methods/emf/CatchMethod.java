@@ -56,34 +56,54 @@ public class CatchMethod extends MathMethod {
 
     @Override
     public void asmVisitInner(MethodVisitor mv, ASMVariableHandler vars) throws EMFMathException {
+        // The JVM empties the operand stack when entering a catch block, and this expression's stack usually isn't empty
+        // (at least the array and index the line is stored to), so evaluate x and c in a helper method with its own stack:
+        //
+        // static float helper(float[] floats, boolean[] bools) {
+        //     try {
+        //         float result = x;
+        //         if (!isNaN(result)) return result;
+        //     } catch (Throwable ignored) {}
+        //     return c;
+        // }
+        var helper = vars.newHelperMethod("F");
+
         Label tryStart = new Label();
         Label tryEnd = new Label();
         Label catchBlock = new Label();
-        Label end = new Label();
+        Label isNaN = new Label();
+        Label fallback = new Label();
 
         vars.scopeFloat();
 
-        mv.visitTryCatchBlock(
-                tryStart,
-                tryEnd,
-                catchBlock,
-                null
-        );
+        helper.visitTryCatchBlock(tryStart, tryEnd, catchBlock, "java/lang/Throwable");
 
-        // try
-        mv.visitLabel(tryStart);
-        parsedArgs.get(0).asmVisit(mv, vars); // x
-        mv.visitJumpInsn(GOTO, end);
+        helper.visitLabel(tryStart);
+        parsedArgs.get(0).asmVisit(helper, vars); // [x]
+        helper.visitLabel(tryEnd);
 
-        // catch
-        mv.visitLabel(tryEnd);
+        helper.visitInsn(DUP);
+        helper.visitInsn(DUP);
+        helper.visitInsn(FCMPL); // NaN is the only value not equal to itself
+        helper.visitJumpInsn(IFNE, isNaN);
+        helper.visitInsn(FRETURN);
 
-        mv.visitLabel(catchBlock);
-        parsedArgs.get(1).asmVisit(mv, vars); // c
-        // end
-        mv.visitLabel(end);
+        helper.visitLabel(catchBlock); // [throwable]
+        helper.visitInsn(POP);
+        helper.visitJumpInsn(GOTO, fallback);
+
+        helper.visitLabel(isNaN); // [x]
+        helper.visitInsn(POP);
+
+        helper.visitLabel(fallback); // []
+        parsedArgs.get(1).asmVisit(helper, vars); // [c]
+        helper.visitInsn(FRETURN);
 
         vars.scopePop();
+
+        mv.visitVarInsn(ALOAD, 0);
+        mv.visitVarInsn(ALOAD, 1);
+        mv.visitMethodInsn(INVOKESTATIC, vars.getOwnerInternalName(), helper.name, helper.desc, false);
     }
 
     @Override

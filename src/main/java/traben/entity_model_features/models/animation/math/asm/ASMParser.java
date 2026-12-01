@@ -122,6 +122,7 @@ public class ASMParser {
             mv.visitCode();
 
             var internalName = className.replace('.', '/');
+            varNames.startClass(internalName);
             var chunks = new ArrayList<MethodNode>();
             MethodNode chunk = null;
             for (var entry : lines.entrySet()) {
@@ -153,6 +154,12 @@ public class ASMParser {
             }
 
             mv.visitInsn(RETURN);
+
+            for (var helper : varNames.getHelperMethods()) {
+                helper.visitMaxs(0, 0);
+                helper.visitEnd();
+                helper.accept(cw);
+            }
 
             mv.visitMaxs(0, 0);
             mv.visitEnd();

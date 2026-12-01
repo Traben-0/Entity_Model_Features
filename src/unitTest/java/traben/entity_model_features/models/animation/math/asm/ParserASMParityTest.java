@@ -4,15 +4,18 @@ package traben.entity_model_features.models.animation.math.asm;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import traben.entity_model_features.models.animation.EMFAnimationHandler.AnimLineData;
 import traben.entity_model_features.models.animation.math.expression_tree.MathComponent;
 import traben.entity_model_features.models.animation.math.expression_tree.MathExpressionParser;
 import traben.entity_model_features.models.animation.math.expression_tree.MathValue;
+import traben.entity_model_features.models.animation.math.methods.MethodRegistry;
 import traben.entity_model_features.models.animation.math.variables.VariableRegistry;
 import traben.entity_model_features.test.EMFTestEnvironment;
 
 import java.util.LinkedHashMap;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static traben.entity_model_features.test.EMFTestEnvironment.setVars;
@@ -141,6 +144,26 @@ class ParserASMParityTest {
             "keyframe(emf_test_a * 2, emf_test_b, 20, 30)",
             "keyframeloop(emf_test_a, 10, 20, 30, 40)",
             "pi * emf_test_a",
+            // helper methods
+            "asin(clamp(emf_test_a, -1, 1)) + acos(clamp(emf_test_b, -1, 1))",
+            "tan(emf_test_a) + atan(emf_test_b)",
+            "atan2(emf_test_a, emf_test_b)",
+            "asin(emf_test_a)",
+            "exp(emf_test_a) + exp(emf_test_b)",
+            "log(emf_test_a)",
+            "sqrt(emf_test_a)",
+            "pow(emf_test_a, 2) + frac(emf_test_b) + signum(emf_test_a) + round(emf_test_b)",
+            "fmod(emf_test_a, 3)",
+            "fmod(emf_test_a, -2.5)",
+            "wrapdeg(emf_test_a * 100) + wraprad(emf_test_b * 4)",
+            "degdiff(emf_test_a * 100, emf_test_b * 100) + raddiff(emf_test_a, emf_test_b)",
+            "catmullrom(clamp(emf_test_a, 0, 1), 0, emf_test_b, 2, 3)",
+            "quadbezier(emf_test_a, 0, emf_test_b, 2)",
+            "cubicbezier(emf_test_a, 0, emf_test_b, 2, 3)",
+            "hermite(emf_test_a, 0, emf_test_b, 1, -1)",
+            "random(emf_test_a)",
+            "catch(emf_test_a / emf_test_b, 5)",
+            "catch(fmod(emf_test_a, emf_test_b), 5)",
     })
     void floatExpressions(String expression) throws Throwable {
         assertFloatParity(expression, VALUES);
@@ -164,10 +187,27 @@ class ParserASMParityTest {
             "emf_test_bool || emf_test_a > 0",
             "!emf_test_bool == true",
             "between(emf_test_a, 0, 1)",
+            "equals(emf_test_a, emf_test_b, 0.5)",
+            "in(emf_test_a, 1, 2, emf_test_b)",
+            "randomb(emf_test_a)",
+            "ifb(emf_test_bool, emf_test_a > 1, emf_test_b > 1)",
             "true",
     })
     void booleanExpressions(String expression) throws Throwable {
         assertBoolParity(expression, VALUES);
+    }
+
+    /** Every registered easing method, so new ones are covered automatically. */
+    static Stream<String> easings() {
+        return MethodRegistry.getInstance().getMethodExplanationTranslationKeys().keySet().stream()
+                .filter(name -> name.contains("ease"))
+                .sorted();
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("easings")
+    void easingExpressions(String name) throws Throwable {
+        assertFloatParity(name + "(clamp(emf_test_a / 4, 0, 1), emf_test_b, 10)", VALUES);
     }
 
     @ParameterizedTest(name = "[{0}]")
