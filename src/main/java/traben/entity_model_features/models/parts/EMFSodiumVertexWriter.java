@@ -132,9 +132,9 @@ package traben.entity_model_features.models.parts;
 //$$                             .asType(MethodType.methodType(void.class, Object.class, MemoryStack.class, long.class, int.class, Object.class));
 //$$                     format = modelVertexClass.getField("FORMAT").get(null);
 //$$                     available = format != null && modelVertexClass.getField("STRIDE").getInt(null) == STRIDE;
+//$$                 } else {
+//$$                    EMFUtils.log("EMF fast vertex writing disabled manually via system property");
 //$$                 }
-//$$             } catch (ClassNotFoundException | NoClassDefFoundError e) {
-//$$                 available = false;
 //$$             } catch (Throwable t) {
 //$$                 available = false;
 //$$                 EMFUtils.logWarn("EMF fast vertex writing unavailable: " + t);

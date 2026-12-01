@@ -45,6 +45,7 @@ package traben.entity_model_features.models.parts;
 //$$
 //$$     private static MethodHandle find() {
 //$$         if ("false".equalsIgnoreCase(System.getProperty("emf.poseStackRecycling"))) {
+//$$             EMFUtils.log("EMF pose stack recycling disabled manually via system property");
 //$$             return null;
 //$$         }
 //$$         try {
@@ -53,6 +54,7 @@ package traben.entity_model_features.models.parts;
 //$$             EMFUtils.log("EMF pose stack recycling enabled");
 //$$             return handle;
 //$$         } catch (NoSuchMethodException | IllegalAccessException e) {
+//$$             EMFUtils.log("EMF pose stack recycling unavailable: " + e);
 //$$             return null;
 //$$         }
 //$$     }
