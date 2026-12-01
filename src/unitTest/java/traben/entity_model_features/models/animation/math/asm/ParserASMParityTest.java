@@ -163,7 +163,7 @@ class ParserASMParityTest {
             "hermite(emf_test_a, 0, emf_test_b, 1, -1)",
             "random(emf_test_a)",
             "catch(emf_test_a / emf_test_b, 5)",
-            "catch(fmod(emf_test_a, emf_test_b), 5)",
+            "fmod(emf_test_a, emf_test_b)",
     })
     void floatExpressions(String expression) throws Throwable {
         assertFloatParity(expression, VALUES);

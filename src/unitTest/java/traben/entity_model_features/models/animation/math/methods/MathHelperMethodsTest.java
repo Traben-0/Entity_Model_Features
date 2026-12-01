@@ -171,11 +171,13 @@ class MathHelperMethodsTest {
             assertEquals(expected, eval(expression), DELTA);
         }
 
-        @Test
-        void zeroDivisorDoesNotThrow() {
+        // OptiFine floors to an int, so x / 0 = +-Infinity floors to the int limits, and 0 * limit = 0
+        @ParameterizedTest(name = "fmod({0}, 0) = {0}")
+        @ValueSource(floats = {5, -5, 0.5f, 0})
+        void zeroDivisorReturnsTheDividendLikeOptiFine(float x) {
             var fmod = parseValid("fmod(emf_test_a, emf_test_b)");
-            setVars(5, 0, false);
-            assertDoesNotThrow(fmod::getResult);
+            setVars(x, 0, false);
+            assertEquals(x, fmod.getResult());
         }
     }
 
@@ -420,13 +422,6 @@ class MathHelperMethodsTest {
             assertEquals(5, c.getResult());
             setVars(4, 2, false);
             assertEquals(2, c.getResult());
-        }
-
-        @Test
-        void replacesExceptions() {
-            var c = parseValid("catch(fmod(emf_test_a, emf_test_b), 5)");
-            setVars(1, 0, false);
-            assertEquals(5, c.getResult());
         }
 
         @Test

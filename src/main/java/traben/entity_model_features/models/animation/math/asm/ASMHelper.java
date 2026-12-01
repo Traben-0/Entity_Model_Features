@@ -203,8 +203,8 @@ public abstract class ASMHelper {
 
         );
     }
-    // floating point floor mod, the result takes the sign of the divisor, a divisor of 0 gives NaN
-    public static float fmod(float f, float f2) { return f - f2 * (float) Math.floor(f / f2); }
+
+    public static float fmod(float f, float f2) { return f - f2 * (float) Mth.floor(f / f2); }
     public static float pow(float f, float f2) { return (float) Math.pow(f, f2); }
     public static float atan2(float f, float f2) { return (float) Mth.atan2(f, f2); }
     public static float clamp(float f, float f2, float f3) { return f < f2 ? f2 : Math.min(f, f3); }
