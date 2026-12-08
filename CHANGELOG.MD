@@ -1,5 +1,6 @@
 
-[???]
+[3.3.16]
+- updated to 26.4
 - added support for sodium vertex buffer writing with custom model cubes
 
 [3.3.15]
