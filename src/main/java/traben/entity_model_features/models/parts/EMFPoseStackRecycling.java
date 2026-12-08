@@ -2,6 +2,7 @@ package traben.entity_model_features.models.parts;
 
 //#if MC < 12002
 //$$ import com.mojang.blaze3d.vertex.PoseStack;
+//$$ import traben.entity_model_features.EMF;
 //$$ import traben.entity_model_features.utils.EMFUtils;
 //$$
 //$$ import java.lang.invoke.MethodHandle;
@@ -18,7 +19,7 @@ package traben.entity_model_features.models.parts;
 //$$
 //$$     // Recycled poses are overwritten by the next pushPose(), nothing may keep the result of last() past popPose()
 //$$     static boolean begin(final PoseStack stack) {
-//$$         if (SET_CACHING == null || disabled) {
+//$$         if (SET_CACHING == null || disabled || EMF.isLoadingPhase) {
 //$$             return false;
 //$$         }
 //$$         try {

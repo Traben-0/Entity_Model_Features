@@ -1,4 +1,7 @@
 
+[???]
+- added support for sodium vertex buffer writing with custom model cubes
+
 [3.3.15]
 - fixed vanilla parts, not declared in the jem file, not rendering in 3.3.13
 

@@ -286,5 +286,7 @@
   "entity_model_features.config.double_chest_fix": "Fix double chest model log errors",
   "entity_model_features.config.double_chest_fix.tooltip": "Because the double chest model, 'chest_large.jem', has to be split into 2 half models in the code\nthere can be excessive log spam about the missing left/right half.\nThis option fixes that if enabled and also somewhat fixes animations referring to the opposite side of the chest.\nYou are still highly recommended to keep the left and right half animations separate.\nThis is an option because other mods affecting chest models may potentially have an issue with this.",
   "entity_model_features.config.iris_shadow_skip": "Skip animating Iris shadow pass",
-  "entity_model_features.config.iris_shadow_skip.tooltip": "This will make it so the entity model doesn't animate twice\neach frame for both the render and the iris shadow pass\nthis should always be ON and is only here in case of\nfuture breaking iris api changes"
+  "entity_model_features.config.iris_shadow_skip.tooltip": "This will make it so the entity model doesn't animate twice\neach frame for both the render and the iris shadow pass\nthis should always be ON and is only here in case of\nfuture breaking iris api changes",
+  "entity_model_features.config.sodium_vertex_writer": "Sodium fast vertex writing",
+  "entity_model_features.config.sodium_vertex_writer.tooltip": "Writes custom model cubes directly into Sodium's vertex buffers\nwhich is faster than the vanilla path EMF must otherwise use for them.\nOnly has an effect with Sodium (or Embeddium on 1.20.1) installed.\nAlways skipped during resource reloading.\nThe 'emf.sodiumVertexWriter' JVM system property overrides this setting if set."
 }

@@ -375,6 +375,9 @@ public class EMFModelPartCustom extends EMFModelPart {
         @Override
         public void compile(final PoseStack.Pose pose, final VertexConsumer vertexConsumer, final int i, final int j, final int k) {
             //copy of vanilla compile() required to be overridden in sodium 0.6
+            if (EMFSodiumVertexWriter.write(this.polygons, pose, vertexConsumer, i, j, k)) {
+                return;
+            }
 
             Matrix4f matrix4f = pose.pose();
             Vector3f vector3f = new Vector3f();

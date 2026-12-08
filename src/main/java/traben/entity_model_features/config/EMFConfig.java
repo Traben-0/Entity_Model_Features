@@ -112,6 +112,8 @@ public class EMFConfig extends TConfig {
     public boolean retainDetailOnLowFps = true;
     public boolean retainDetailOnLargerMobs = true;
     public boolean animationFrameSkipDuringIrisShadowPass = true;
+    /// overridden by the 'emf.sodiumVertexWriter' system property if set
+    public boolean sodiumFastVertexWriting = true;
     public boolean preventFirstPersonHandAnimating = false;
     public boolean onlyClientPlayerModel = false;
     public boolean doubleChestAnimFix = true;
@@ -176,7 +178,8 @@ public class EMFConfig extends TConfig {
                                         () -> retainDetailOnLargerMobs, value -> retainDetailOnLargerMobs = value, true),
                                 new TConfigEntryBoolean("entity_model_features.config.iris_shadow_skip", "entity_model_features.config.iris_shadow_skip.tooltip",
                                         () -> animationFrameSkipDuringIrisShadowPass, value -> animationFrameSkipDuringIrisShadowPass = value, true)
-
+                                , new TConfigEntryBoolean("entity_model_features.config.sodium_vertex_writer", "entity_model_features.config.sodium_vertex_writer.tooltip",
+                                        () -> sodiumFastVertexWriting, value -> sodiumFastVertexWriting = value, true)
                                 ),
                         new TConfigEntryCategory("entity_model_features.config.tools", "entity_model_features.config.tools.tooltip").add(
                                 new TConfigEntryBoolean("entity_model_features.config.print_mode", "entity_model_features.config.print_mode.tooltip",
