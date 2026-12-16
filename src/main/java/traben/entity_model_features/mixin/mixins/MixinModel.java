@@ -14,6 +14,7 @@ import traben.entity_model_features.EMF;
 import traben.entity_model_features.models.animation.state.EMFState;
 import traben.entity_model_features.models.parts.EMFModelPart;
 import traben.entity_model_features.models.parts.EMFModelPartRoot;
+import traben.entity_model_features.models.parts.EMFModelPartVanilla;
 import traben.entity_model_features.models.IEMFModel;
 import traben.entity_model_features.EMFManager;
 
@@ -35,6 +36,13 @@ public class MixinModel implements IEMFModel {
             emf$thisEMFModelRoot = root;
         } else if (modelPart instanceof EMFModelPart nonRoot) {
             emf$thisEMFModelRoot = nonRoot.getRoot(); // See vex model having a non-root root part
+            // The EMF root part itself will never be rendered or transformed by this model, so let the part used in
+            // its place apply the root's transforms, so `root` animations still work e.g. vex & allay
+            if (emf$thisEMFModelRoot != null
+                    && nonRoot instanceof EMFModelPartVanilla vanilla
+                    && emf$thisEMFModelRoot.children.containsValue(vanilla)) {
+                vanilla.appliesEMFRootTransform = true;
+            }
         }
         EMFManager.lastCreatedRootModelPart = null;
     }

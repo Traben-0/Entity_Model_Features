@@ -126,6 +126,21 @@ public class EMFDirectoryHandler {
         return isSubFolder == propertiesOrSecond.isSubFolder && packIndex <= propertiesOrSecond.packIndex;
     }
 
+    /**
+     * OptiFine allows the random models, and their .properties, to be in a sub folder while the base model is not.<p>
+     * e.g. {@code cem/armor_stand.jem} with {@code cem/armor_stand/armor_stand.properties} & {@code cem/armor_stand/armor_stand2.jem}
+     *
+     * @return true if the given properties or variant directory is a sub folder holding variants for this non sub folder base model
+     */
+    public boolean validSubFolderVariantsForThisBase(EMFDirectoryHandler propertiesOrSecond) {
+        if (propertiesOrSecond == null) return false;
+        return !isSubFolder && propertiesOrSecond.isSubFolder && packIndex <= propertiesOrSecond.packIndex;
+    }
+
+    public boolean validForThisBaseOrSubFolderVariants(EMFDirectoryHandler propertiesOrSecond) {
+        return validForThisBase(propertiesOrSecond) || validSubFolderVariantsForThisBase(propertiesOrSecond);
+    }
+
     boolean foundModel() {
         return actualDirectory != null && packIndex != -1;
     }

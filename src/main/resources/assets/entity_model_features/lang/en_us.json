@@ -238,6 +238,8 @@
   "entity_model_features.config.variable_explanation.rot": "The entities current world rotation. North is 0",
   "entity_model_features.config.variable_explanation.rule_index": "The index of the current matching random models rule. Defaults to 0",
   "entity_model_features.config.variable_explanation.swing_progress": "How far through an attack the entity is. Counts up from 0 to 1",
+  "entity_model_features.config.variable_explanation.swing_progress_right": "The swing_progress value if the entity is swinging its right arm, otherwise 0",
+  "entity_model_features.config.variable_explanation.swing_progress_left": "The swing_progress value if the entity is swinging its left arm, otherwise 0",
   "entity_model_features.config.variable_explanation.time": "The total game time in ticks, not related to the daylight cycle",
   "entity_model_features.config.variable_explanation.true": "Constant value\ntrue",
   "entity_model_features.config.models": "All models",

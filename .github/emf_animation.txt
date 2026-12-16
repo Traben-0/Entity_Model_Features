@@ -124,6 +124,8 @@
 #   pos_x, pos_y, pos_z - The entities current world position
 #   rot_x, rot_y        - The entities current world rotation. North is 0
 #   swing_progress      - How far through an attack the entity is. Counts up from 0 to 1
+@   swing_progress_right - swing_progress if the entity is swinging its right arm, otherwise 0
+@   swing_progress_left  - swing_progress if the entity is swinging its left arm, otherwise 0
 #   id                  - A unique numeric identifier for the entity
 @   distance            - The entities distance from the client player in blocks
 @   height_above_ground - The distance the entity is above the ground, ground being the highest point below the entity with a collidable block

@@ -1436,7 +1436,24 @@ public class EMFModelMappings {
         //$$         ));
         //#endif
 
-        OptifineMapper.models("copper_Golem")
+        // the statue pose layers (running/sitting/star) put their boxes in extra "*_r1" child parts,
+        // so these must be known mappings, otherwise every vanilla part counts as OptiFine specified and
+        // those boxes are never hidden when a .jem replaces the parent part (#565)
+        OptifineMapper.models(
+                        "copper_golem",
+                        "copper_golem_running",
+                        "copper_golem_sitting",
+                        "copper_golem_star",
+                        // block entity / special renderer ids used as the map id for the statue models
+                        "copper_golem_statue",
+                        "exposed_copper_golem_statue",
+                        "weathered_copper_golem_statue",
+                        "oxidized_copper_golem_statue",
+                        "waxed_copper_golem_statue",
+                        "waxed_exposed_copper_golem_statue",
+                        "waxed_weathered_copper_golem_statue",
+                        "waxed_oxidized_copper_golem_statue"
+                )
                 .parts(Map.ofEntries(
                         partMapping("body"),
                         partMapping("head"),

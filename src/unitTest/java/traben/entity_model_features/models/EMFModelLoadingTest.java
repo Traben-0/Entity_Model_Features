@@ -15,7 +15,9 @@ import org.junit.jupiter.params.provider.EnumSource;
 import traben.entity_model_features.EMF;
 import traben.entity_model_features.EMFManager;
 import traben.entity_model_features.config.EMFConfig;
+import traben.entity_model_features.models.parts.EMFModelPartCustom;
 import traben.entity_model_features.models.parts.EMFModelPartRoot;
+import traben.entity_model_features.models.parts.EMFModelPartVanilla;
 import traben.entity_model_features.test.EMFTestEnvironment;
 import traben.entity_model_features.test.TestResourcePacks;
 import traben.entity_model_features.utils.EMFDirectoryHandler;
@@ -214,6 +216,44 @@ class EMFModelLoadingTest {
             var result = assertCustomModel(inject("armor_stand"), "armor_stand");
             assertFalse(result.getChild("head").getChild("hat").visible);
         }
+
+        @Test
+        void copperGolemStatuePoseHidesVanillaRotationChildren() {
+            // #565 the statue pose layers keep their boxes in "*_r1" children of the OptiFine parts
+            packs.file("pack", "minecraft:optifine/cem/copper_golem_sitting.jem", """
+                    {
+                      "textureSize": [64, 64],
+                      "models": [
+                        {"part": "body", "id": "body", "attach": false},
+                        {"part": "head", "id": "head", "attach": false},
+                        {"part": "right_arm", "id": "right_arm", "attach": false},
+                        {"part": "left_arm", "id": "left_arm", "attach": false},
+                        {"part": "right_leg", "id": "right_leg", "attach": false},
+                        {"part": "left_leg", "id": "left_leg", "attach": false}
+                      ]
+                    }""").install();
+            manager().currentSpecifiedModelLoading.set("copper_golem_statue");
+            var sittingRoot = new ModelPart(java.util.List.of(), Map.of(
+                    "body", part(Map.of(
+                            "body_r1", part(Map.of()),
+                            "head", part(Map.of()),
+                            "right_arm", part(Map.of("right_arm_r1", part(Map.of()))),
+                            "left_arm", part(Map.of("left_arm_r1", part(Map.of()))))),
+                    "right_leg", part(Map.of("right_leg_r1", part(Map.of()))),
+                    "left_leg", part(Map.of("left_leg_r1", part(Map.of())))
+            ));
+            var result = assertCustomModel(inject(layer("copper_golem_sitting"), sittingRoot), "copper_golem_sitting");
+            var body = result.getChild("body");
+            for (var hidden : new ModelPart[]{
+                    body.getChild("body_r1"),
+                    body.getChild("right_arm").getChild("right_arm_r1"),
+                    body.getChild("left_arm").getChild("left_arm_r1"),
+                    result.getChild("right_leg").getChild("right_leg_r1"),
+                    result.getChild("left_leg").getChild("left_leg_r1")}) {
+                var vanilla = assertInstanceOf(traben.entity_model_features.models.parts.EMFModelPartVanilla.class, hidden);
+                assertTrue(vanilla.isHiddenInState(1), vanilla + " should be hidden by the custom model");
+            }
+        }
     }
 
     @Nested
@@ -357,6 +397,129 @@ class EMFModelLoadingTest {
             }
             var root = humanoidRoot();
             assertVanilla(root, quietly(() -> inject(layer("zombie"), root)));
+        }
+    }
+
+    /**
+     * Variant loading itself needs ETF to read the .properties file, which needs a running game,
+     * so these build the variants the same way {@link EMFModelPartRoot#discoverAndInitVariants} does.
+     */
+    @Nested
+    class Variants {
+
+        /** A jem that replaces the body. */
+        static final String BODY_JEM = """
+                {
+                  "textureSize": [64, 32],
+                  "models": [
+                    {"part": "body", "id": "body", "attach": false}
+                  ]
+                }""";
+
+        private static EMFDirectoryHandler directory(String fileName, String suffixAndFileType) {
+            return EMFDirectoryHandler.getDirectoryManagerOrNull(false, "minecraft", fileName, suffixAndFileType);
+        }
+
+        private static void addVariant(EMFModelPartRoot root, int variant) {
+            var dir = Objects.requireNonNull(directory(root.modelName.getfileName(), variant + ".jem"));
+            var jem = Objects.requireNonNull(EMFModelHandler.getJemDataWithDirectory(dir, root.modelName));
+            root.addAndSetVariantOfJem(jem, variant);
+        }
+
+        private static boolean hasCustomPart(ModelPart part) {
+            return part.children.values().stream().anyMatch(child -> child instanceof EMFModelPartCustom);
+        }
+
+        @Test
+        void missingVariantUsesBaseModel() {
+            // #442, e.g. models.3=5 6 without a villager6.jem uses the base model like OptiFine
+            packs.file("pack", "minecraft:optifine/cem/zombie.jem", HEAD_JEM)
+                    .file("pack", "minecraft:optifine/cem/zombie5.jem", BODY_JEM)
+                    .install();
+            var root = assertCustomModel(inject("zombie"), "zombie");
+            addVariant(root, 5);
+            root.setVariantAsMissing(6);
+
+            root.setVariantStateTo(5);
+            assertFalse(hasCustomPart(root.getChild("head")));
+            assertTrue(hasCustomPart(root.getChild("body")));
+
+            root.setVariantStateTo(6);
+            assertEquals(1, root.currentModelVariant);
+            assertTrue(hasCustomPart(root.getChild("head")), "the whole model uses the base model, not just the root");
+            assertFalse(hasCustomPart(root.getChild("body")));
+            assertEquals(1, ((EMFModelPartVanilla) root.getChild("head")).currentModelVariant);
+        }
+
+        @Test
+        void variantDoesNotInheritBaseTextureOverride() {
+            // #279, OptiFine uses the vanilla texture for a variant without a texture override
+            packs.file("pack", "minecraft:textures/entity/custom_zombie.png", "")
+                    .file("pack", "minecraft:optifine/cem/zombie.jem", HEAD_JEM.replace("{\n", "{\n  \"texture\": \"textures/entity/custom_zombie.png\",\n"))
+                    .file("pack", "minecraft:optifine/cem/zombie2.jem", BODY_JEM)
+                    .install();
+            var root = assertCustomModel(inject("zombie"), "zombie");
+            addVariant(root, 2);
+            var texture = ResourceLocation.fromNamespaceAndPath("minecraft", "textures/entity/custom_zombie.png");
+
+            // either variant may be rendered first
+            root.setVariantStateTo(2);
+            assertNull(root.getTopLevelJemTexture());
+            root.setVariantStateTo(1);
+            assertEquals(texture, root.getTopLevelJemTexture());
+            root.setVariantStateTo(2);
+            assertNull(root.getTopLevelJemTexture());
+            assertNull(((EMFModelPartVanilla) root.getChild("head")).textureOverride);
+            root.setVariantStateTo(1);
+            assertEquals(texture, root.getTopLevelJemTexture());
+        }
+
+        @Test
+        void subFolderVariantsOfNonSubFolderBaseAreUsed() {
+            // #255, cem/armor_stand.jem with cem/armor_stand/armor_stand.properties & cem/armor_stand/armor_stand2.jem
+            packs.file("pack", "minecraft:optifine/cem/armor_stand.jem", HEAD_JEM)
+                    .file("pack", "minecraft:optifine/cem/armor_stand/armor_stand.properties", "models.1=2")
+                    .file("pack", "minecraft:optifine/cem/armor_stand/armor_stand2.jem", BODY_JEM)
+                    .install();
+            var base = Objects.requireNonNull(directory("armor_stand", ".jem"));
+            var properties = Objects.requireNonNull(directory("armor_stand", ".properties"));
+            var variant = Objects.requireNonNull(directory("armor_stand", "2.jem"));
+            assertFalse(base.isSubFolder);
+            assertTrue(properties.isSubFolder);
+            assertTrue(base.validForThisBaseOrSubFolderVariants(properties));
+            assertTrue(properties.validForThisBase(variant), "variants are checked against the properties folder");
+        }
+
+        @Test
+        void subFolderVariantsInHigherPackThanBaseAreUsed() {
+            // #255, e.g. a pack with only cem/skeleton/skeleton.properties & skeleton2.jem above a pack with cem/skeleton.jem
+            packs.file("low", "minecraft:optifine/cem/skeleton.jem", HEAD_JEM)
+                    .file("high", "minecraft:optifine/cem/skeleton/skeleton.properties", "models.1=2")
+                    .file("high", "minecraft:optifine/cem/skeleton/skeleton2.jem", BODY_JEM)
+                    .install();
+            var base = Objects.requireNonNull(directory("skeleton", ".jem"));
+            assertTrue(base.validForThisBaseOrSubFolderVariants(directory("skeleton", ".properties")));
+        }
+
+        @Test
+        void subFolderVariantsInLowerPackThanBaseAreNotUsed() {
+            packs.file("low", "minecraft:optifine/cem/skeleton/skeleton.properties", "models.1=2")
+                    .file("low", "minecraft:optifine/cem/skeleton/skeleton2.jem", BODY_JEM)
+                    .file("high", "minecraft:optifine/cem/skeleton.jem", HEAD_JEM)
+                    .install();
+            var base = Objects.requireNonNull(directory("skeleton", ".jem"));
+            assertFalse(base.validForThisBaseOrSubFolderVariants(directory("skeleton", ".properties")));
+        }
+
+        @Test
+        void nonSubFolderVariantsOfSubFolderBaseAreNotUsed() {
+            // unchanged, only variants in the sub folder of a base model outside it are allowed
+            packs.file("pack", "minecraft:optifine/cem/skeleton/skeleton.jem", HEAD_JEM)
+                    .file("pack", "minecraft:optifine/cem/skeleton.properties", "models.1=2")
+                    .install();
+            var base = Objects.requireNonNull(directory("skeleton", ".jem"));
+            assertTrue(base.isSubFolder);
+            assertFalse(base.validForThisBaseOrSubFolderVariants(directory("skeleton", ".properties")));
         }
     }
 

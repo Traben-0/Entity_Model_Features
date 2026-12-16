@@ -270,14 +270,14 @@ public class EMFModelHandler {
             setupAnimationsFromJemToModel(jemData, emfRoot, 1);
             emfRoot.containsCustomModel = true;
             if (hasVariants) {
-                emfRoot.discoverAndInitVariants(originalLayerBase);
+                emfRoot.discoverAndInitVariants(originalLayerBase, directoryContextBaseAndVariant.getRight());
             } else if (!modded && jemData.directoryContext.isSubFolder && EMF.config().getConfig().enforceOptifineSubFoldersVariantOnly) {
                 EMFUtils.logError("Error loading [" + jemData.directoryContext.getFinalFileLocation() + "] as it is in a subfolder but does not have any variants. This is not allowed in the OptiFine format. You may disable this requirement in EMF's settings at 'model > OptiFine settings'. Though it is usually best to preserve OptiFine compatibility.");
                 throw new Exception("Subfolder without variants, OptiFine compat enabled");
             }
         } else {
             emfRoot.setVariant1ToVanilla0();
-            emfRoot.discoverAndInitVariants(originalLayerBase);
+            emfRoot.discoverAndInitVariants(originalLayerBase, directoryContextBaseAndVariant.getRight());
         }
 
         //reset any variant state weirdness
@@ -622,7 +622,8 @@ public class EMFModelHandler {
                     mobNameForFileAndMap.getfileName(), "2.jem");
 
         //discard the variation context if they are in a lower pack to the base model and not in matching sub folder locations
-        if (baseModelDir != null && !baseModelDir.validForThisBase(propertiesOrSecondDir)) propertiesOrSecondDir = null;
+        //(variants in a sub folder of a non sub folder base model are allowed, like OptiFine)
+        if (baseModelDir != null && !baseModelDir.validForThisBaseOrSubFolderVariants(propertiesOrSecondDir)) propertiesOrSecondDir = null;
 
         EMFJemData jemDataFirst = baseModelDir == null ? null : getJemDataWithDirectory(baseModelDir, mobNameForFileAndMap);
 
@@ -692,12 +693,39 @@ public class EMFModelHandler {
         return null;
     }
 
+    /**
+     * Parts of models with known OptiFine part names are keyed by their OptiFine name in the animation part map
+     * (e.g. {@code leg1} instead of {@code right_hind_leg}), this also allows the vanilla names to be used in
+     * animations. The OptiFine names, and any custom part ids, always take priority over these aliases.
+     */
+    static void addVanillaPartNameAliases(final Map<String, EMFModelPart> partsByHierarchicalId, final Map<String, String> optifinePartNameMap) {
+        if (optifinePartNameMap.isEmpty()) return;
+        Map<String, EMFModelPart> aliases = new HashMap<>();
+        for (Map.Entry<String, EMFModelPart> entry : partsByHierarchicalId.entrySet()) {
+            String[] segments = entry.getKey().split(":");
+            boolean changed = false;
+            for (int i = 0; i < segments.length; i++) {
+                String vanilla = optifinePartNameMap.get(segments[i]);
+                if (vanilla != null && !vanilla.isBlank() && !"EMPTY".equals(segments[i]) && !vanilla.equals(segments[i])) {
+                    segments[i] = vanilla;
+                    changed = true;
+                }
+            }
+            if (changed) {
+                aliases.putIfAbsent(String.join(":", segments), entry.getValue());
+            }
+        }
+        aliases.forEach(partsByHierarchicalId::putIfAbsent);
+    }
+
     public void setupAnimationsFromJemToModel(EMFJemData jemData, EMFModelPartRoot emfRootPart, int variantNum) {
         boolean printing = EMF.config().getConfig().logModelCreationData;
 
         HashMap<String, EMFModelPart> allPartsBySingleAndFullHeirachicalId = new HashMap<>();
         allPartsBySingleAndFullHeirachicalId.put("root", emfRootPart);
-        allPartsBySingleAndFullHeirachicalId.putAll(emfRootPart.getAllChildPartsAsAnimationMap("", variantNum, EMFModelMappings.getMapOf(emfRootPart.modelName, null)));
+        Map<String, String> optifinePartNameMap = EMFModelMappings.getMapOf(emfRootPart.modelName, null);
+        allPartsBySingleAndFullHeirachicalId.putAll(emfRootPart.getAllChildPartsAsAnimationMap("", variantNum, optifinePartNameMap));
+        addVanillaPartNameAliases(allPartsBySingleAndFullHeirachicalId, optifinePartNameMap);
 
         OldEMFAnimationHandler oldAnimationHandler = new OldEMFAnimationHandler(jemData.directoryContext.getFileNameWithType());
         var context = new AnimSetupContext(jemData.directoryContext.getFileNameWithType(), oldAnimationHandler, allPartsBySingleAndFullHeirachicalId);

@@ -75,6 +75,7 @@ This info can also be found either [here](.github/emf_animation.txt) or in the i
 - The `is_climbing` animation variable, true when the entity is climbing.
 - The `is_blocking` animation variable, true when the entity is blocking.
 - The `is_crawling` animation variable, true when the entity is crawling.
+- The `swing_progress_right` & `swing_progress_left` animation variables, equal to `swing_progress` while the entity is swinging that arm, otherwise 0.
 - The `distance` animation variable, the distance in blocks the entity is from the client player.
 - The `fluid_depth` animation variable, amount of fluid blocks above and below the submerged entity, 0 if not submerged.
 - The `fluid_depth_down` animation variable, amount of fluid blocks below the submerged entity, 0 if not submerged.

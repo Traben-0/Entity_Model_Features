@@ -22,6 +22,14 @@ public class EMFModelPartVanilla extends EMFModelPartWithState {
 
     public boolean isPlayerArm = false;
 
+    /**
+     * Set when a vanilla Model uses this part (a direct child of the EMF root) as its root part instead of the EMF
+     * root itself, e.g. the vex and allay models use their "root" child part.
+     * In that case vanilla never renders or transforms the EMF root part, so this part applies the EMF root's
+     * transform itself, allowing animations of the `root` part to take effect.
+     */
+    public boolean appliesEMFRootTransform = false;
+
     public EMFModelPartVanilla(String name,
                                ModelPart vanillaPart,
                                Collection<String> optifinePartNames,
@@ -69,7 +77,7 @@ public class EMFModelPartVanilla extends EMFModelPartWithState {
             if (EMFState.hasDoneArmOverride == Boolean.TRUE) return;
             // Already failed the once only transform
             if (EMFState.hasDoneArmOverride == Boolean.FALSE) {
-                super.translateAndRotate(poseStack);
+                translateAndRotateNormally(poseStack);
                 return;
             }
 
@@ -94,6 +102,15 @@ public class EMFModelPartVanilla extends EMFModelPartWithState {
         }
 
         // Normal or aborted call
+        translateAndRotateNormally(poseStack);
+    }
+
+    private void translateAndRotateNormally(PoseStack poseStack) {
+        if (appliesEMFRootTransform) {
+            // The EMF root is this part's parent but is skipped by the vanilla model, apply its transform here instead
+            var root = getRoot();
+            if (root != null && root != this) root.translateAndRotate(poseStack);
+        }
         super.translateAndRotate(poseStack);
     }
 
@@ -136,6 +153,10 @@ public class EMFModelPartVanilla extends EMFModelPartWithState {
                 vanilla.setHideInTheseStates(variant);
         });
         allKnownStateVariants.put(variant, allKnownStateVariants.getOrDefault(variant, allKnownStateVariants.get(0).copyEmpty()));
+    }
+
+    public boolean isHiddenInState(int variant) {
+        return hideInTheseStates.contains(variant);
     }
 
     @Override

@@ -108,6 +108,8 @@ public final class VariableRegistry {
         registerSimpleFloatVariable("head_pitch", EMFMath::getHeadPitch);
         registerSimpleFloatVariable("head_yaw", EMFMath::getHeadYaw);
         registerSimpleFloatVariable("swing_progress", EMFMath::getSwingProgress);
+        registerSimpleFloatVariable("swing_progress_right", () -> EMFMath.getSwingProgressArm(true));
+        registerSimpleFloatVariable("swing_progress_left", () -> EMFMath.getSwingProgressArm(false));
         registerSimpleFloatVariable("hurt_time", EMFMath::getHurtTime);
         registerSimpleFloatVariable("dimension", EMFMath::getDimension);
         registerSimpleFloatVariable("time", ()-> EMFMath.getTime(EMFState.state()));

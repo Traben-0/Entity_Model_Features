@@ -1,4 +1,15 @@
 
+[???]
+- added `swing_progress_right` & `swing_progress_left` animation variables (#249)
+- fixed `is_swinging_right_arm` & `is_swinging_left_arm` reporting the wrong arm for offhand swings, or for swings after an offhand item use (#249)
+- fixed animations not working on parts referenced by their vanilla names in models with OptiFine part names, e.g. `right_hind_leg` on cows, pigs & sheep (#594)
+- fixed baby zombie (& drowned, husk, frostbite) armor being misplaced when the baby model has animations in 26.1+ (#627)
+- fixed vanilla parts showing through custom copper golem statue models in the running, sitting & star poses (#565)
+- fixed `root` animations having no effect on vex & allay models (#464)
+- fixed animations jittering during `/tick freeze` (#285)
+- variants selected by a .properties file with no matching .jem file now use the base model, like OptiFine (#442)
+- random models & their .properties can now be in a `cem/<model>/` sub folder while the base model is in `cem/`, like OptiFine (#255)
+
 [3.3.16]
 - updated to 26.4
 - added support for sodium vertex buffer writing with custom model cubes

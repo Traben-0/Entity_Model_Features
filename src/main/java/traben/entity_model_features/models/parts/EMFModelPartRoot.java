@@ -47,6 +47,8 @@ public class EMFModelPartRoot extends EMFModelPartVanilla {
     public boolean containsCustomAnims = false;
     private long lastMobCountAnimatedOn = 0;
     private final Set<Integer> hasRemovedTopLevelJemTextureFromChildren = new HashSet<>();
+    // variants the .properties file can select that have no valid .jem file, these use variant 1 instead
+    private final Set<Integer> missingVariants = new HashSet<>();
 
     protected final Map<Integer, Consumer<PoseStack>> leftArmPositioners = new HashMap<>();
     protected final Map<Integer, Consumer<PoseStack>> rightArmPositioners = new HashMap<>();
@@ -75,6 +77,26 @@ public class EMFModelPartRoot extends EMFModelPartVanilla {
     @Override
     public EMFModelPartRoot getRoot() {
         return this;
+    }
+
+    @Override
+    protected @Nullable Consumer<PoseStack> getAttachmentPositioner(EMFAttachment.Type type) {
+        for (ModelPart p : children.values()) {
+            if (p instanceof EMFModelPart part) {
+                var subConsumer = part.getAttachmentPositioner(type);
+                if (subConsumer != null) {
+                    return (stack) -> {
+                        // A child used by the vanilla model in place of this root already applies this root's transform
+                        // e.g. vex & allay, checked here as that is only known after the model is constructed
+                        if (!(part instanceof EMFModelPartVanilla vanilla && vanilla.appliesEMFRootTransform)) {
+                            this.translateAndRotate(stack);
+                        }
+                        subConsumer.accept(stack);
+                    };
+                }
+            }
+        }
+        return null;
     }
 
     // construct vanilla root
@@ -243,12 +265,17 @@ public class EMFModelPartRoot extends EMFModelPartVanilla {
         }
     }
 
-    public void discoverAndInitVariants(String fallbackPropertiesName) {
+    public void discoverAndInitVariants(String fallbackPropertiesName, @Nullable EMFDirectoryHandler propertiesOrSecondDirectory) {
         boolean printing = EMF.config().getConfig().logModelCreationData;
 
+        // OptiFine allows the variants and .properties to be in a sub folder when the base model is not
+        // e.g. cem/armor_stand.jem with cem/armor_stand/armor_stand.properties & cem/armor_stand/armor_stand2.jem
+        final EMFDirectoryHandler variantsDirectory = directoryContext.validSubFolderVariantsForThisBase(propertiesOrSecondDirectory)
+                ? propertiesOrSecondDirectory : directoryContext;
+
         //get random properties and init variants
-        String thisDirectoryFileName =  directoryContext.getRelativeDirectoryLocationNoValidation(directoryContext.rawFileName);
-        ResourceLocation propertyID = directoryContext.getRelativeFilePossiblyEMFOverridden(directoryContext.rawFileName + ".properties");
+        String thisDirectoryFileName =  variantsDirectory.getRelativeDirectoryLocationNoValidation(variantsDirectory.rawFileName);
+        ResourceLocation propertyID = variantsDirectory.getRelativeFilePossiblyEMFOverridden(variantsDirectory.rawFileName + ".properties");
 
         if(printing) EMFUtils.log(" > checking properties file: " + propertyID + " for: " + thisDirectoryFileName + ".jem");
 
@@ -257,7 +284,7 @@ public class EMFModelPartRoot extends EMFModelPartVanilla {
 
         //try fallback properties
         if (!exists && EMF.config().getConfig().allowOptifineFallbackProperties){
-            ResourceLocation fallbackPropertiesID = directoryContext.getRelativeFilePossiblyEMFOverridden(fallbackPropertiesName + ".properties");
+            ResourceLocation fallbackPropertiesID = variantsDirectory.getRelativeFilePossiblyEMFOverridden(fallbackPropertiesName + ".properties");
             if(printing) EMFUtils.log(" > checking fallback .properties file: " + fallbackPropertiesID + " for: " + thisDirectoryFileName + ".jem");
             exists = EMFResourceCaching.resourceExists(resourceManager, fallbackPropertiesID);
             if(exists){
@@ -289,7 +316,7 @@ public class EMFModelPartRoot extends EMFModelPartVanilla {
                         setVariantStateTo(1);
                         //String jemNameVariant = directoryContext.getRelativeFilePossiblyEMFOverridden( directoryContext.rawFileName + variant + ".jem");
                         EMFDirectoryHandler variantDirectoryContext = EMFDirectoryHandler.getDirectoryManagerOrNull(EMF.config().getConfig().logModelCreationData, directoryContext.namespace, directoryContext.rawFileName,  variant + ".jem");
-                        boolean canUseVariant = directoryContext.validForThisBase(variantDirectoryContext);//null checks
+                        boolean canUseVariant = variantsDirectory.validForThisBase(variantDirectoryContext);//null checks
 
                         if (printing) EMFUtils.log(" > incorporating variant jem file: " + directoryContext.namespace + ":"+ directoryContext.rawFileName + variant + ".jem");
 
@@ -301,8 +328,8 @@ public class EMFModelPartRoot extends EMFModelPartVanilla {
                             EMFModelHandler.getInstance().setupAnimationsFromJemToModel(jemDataVariant, this, variant);
                             containsCustomModel = true;
                         } else {
-                            //make this variant map to 1
-                            allKnownStateVariants.put(variant, allKnownStateVariants.get(1));
+                            //make this variant use the base model, like OptiFine
+                            setVariantAsMissing(variant);
                             if (printing) EMFUtils.log(" > invalid jem variant file: " + directoryContext.namespace + ":"+ directoryContext.rawFileName + variant + ".jem");
                         }
 
@@ -329,8 +356,19 @@ public class EMFModelPartRoot extends EMFModelPartVanilla {
         return animation != null;
     }
 
+    /**
+     * Marks a variant, that the .properties file can select, as missing its .jem file.<p>
+     * Like OptiFine, a missing variant will use the base model, variant 1, instead.
+     */
+    @ApiStatus.Internal
+    public void setVariantAsMissing(int variant) {
+        if (variant > 1) missingVariants.add(variant);
+    }
+
     @Override
     public void setVariantStateTo(int newVariant) {
+        // missing variants use the base model like OptiFine
+        if (missingVariants.contains(newVariant)) newVariant = 1;
         super.setVariantStateTo(newVariant);
         animation = animations.get(newVariant);
     }

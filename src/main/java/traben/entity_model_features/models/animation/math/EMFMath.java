@@ -396,18 +396,39 @@ public abstract class EMFMath {
     public static boolean isSwingingArm(boolean right) {
         var state = emfState();
         if (state == null) return false;
-        if (getSwingProgress() == 0 && !isUsingItem()) return false;
+        boolean swinging = getSwingProgress() != 0;
+        if (!swinging && !isUsingItem()) return false;
         if (state.emfEntity() instanceof LivingEntity entity) {
-            boolean isRightHanded = entity.getMainArm() == HumanoidArm.RIGHT;
-            boolean usingMainHand = entity.getUsedItemHand() == InteractionHand.MAIN_HAND;
-            if (right){
-                return isRightHanded == usingMainHand;
-            } else {
-                return isRightHanded != usingMainHand;
-            }
-
+            // an active swing is tracked by the swinging hand, getUsedItemHand() only reflects the hand of the last item use
+            // and would report the wrong arm for e.g. offhand block placement or swings after an offhand item use
+            InteractionHand hand = swinging ? getSwingingHand(entity) : entity.getUsedItemHand();
+            return isHandOnArm(entity, hand, right);
         }
         return false;
+    }
+
+    private static @Nullable InteractionHand getSwingingHand(LivingEntity entity) {
+        //#if MC >= 26.3
+        //$$ var swing = entity.getCurrentSwing();
+        //$$ return swing == null ? null : swing.hand();
+        //#else
+        return entity.swingingArm;
+        //#endif
+    }
+
+    private static boolean isHandOnArm(LivingEntity entity, @Nullable InteractionHand hand, boolean right) {
+        boolean isRightHanded = entity.getMainArm() == HumanoidArm.RIGHT;
+        boolean isMainHand = hand != InteractionHand.OFF_HAND; // null defaults to main hand
+        return right == (isRightHanded == isMainHand);
+    }
+
+    public static float getSwingProgressArm(boolean right) {
+        float progress = getSwingProgress();
+        if (progress == 0) return 0;
+        if (emfEntity() instanceof LivingEntity entity && isHandOnArm(entity, getSwingingHand(entity), right)) {
+            return progress;
+        }
+        return 0;
     }
 
     public static boolean isHoldingItem(boolean right) {
@@ -602,6 +623,22 @@ public abstract class EMFMath {
         }
     }
 
+    /**
+     * @return true if the tick rate is frozen (/tick freeze) and the entity currently being animated is affected by it.
+     * Block entities, or a missing render state, are treated as frozen, as vanilla does for block entity rendering.
+     */
+    private static boolean isCurrentEntityTickFrozen() {
+        //#if MC > 12002
+        var level = Minecraft.getInstance().level;
+        if (level == null || !level.tickRateManager().isFrozen()) return false;
+        var emf = emfState();
+        if (emf == null || emf.isBlockEntity() || !(emf.emfEntity() instanceof Entity entity)) return true;
+        return level.tickRateManager().isEntityFrozen(entity);
+        //#else
+        //$$ return false;
+        //#endif
+    }
+
     public static float getTickDelta() {
         return
                 //#if MC >= 1.21
@@ -611,7 +648,9 @@ public abstract class EMFMath {
                         //#else
                         //$$ .getTimer()
                         //#endif
-                        .getGameTimeDeltaPartialTick(true);
+                        // match vanilla entity rendering: frozen entities (/tick freeze) must use the frozen partial tick
+                        // otherwise the lerp keeps oscillating between the previous and current tick values
+                        .getGameTimeDeltaPartialTick(!isCurrentEntityTickFrozen());
                 //#else
                 //$$ Minecraft.getInstance().isPaused() ? ((MinecraftClientAccessor) Minecraft.getInstance()).getPausePartialTick() : Minecraft.getInstance().getFrameTime();
                 //#endif
@@ -813,16 +852,7 @@ public abstract class EMFMath {
     public static float getFrameTime() {
         // People frequently divide by this so returning 0 is asking for issues, just gonna send a billionth and call it a day
         if (Minecraft.getInstance().isPaused()) return 0.000000001f;
-        //#if MC > 12002
-        if (Minecraft.getInstance().level != null && Minecraft.getInstance().level.tickRateManager().isFrozen()) {
-            var emf = emfState();
-            if (emf == null || emf.isBlockEntity() || !(emf.emfEntity() instanceof Entity entity)) {
-                return 0.000000001f;
-            } else {
-                if (Minecraft.getInstance().level.tickRateManager().isEntityFrozen(entity)) return 0.000000001f;
-            }
-        }
-        //#endif
+        if (isCurrentEntityTickFrozen()) return 0.000000001f;
 
         //#if MC >= 12100
         return ((MinecraftClientAccessor)Minecraft.getInstance())
