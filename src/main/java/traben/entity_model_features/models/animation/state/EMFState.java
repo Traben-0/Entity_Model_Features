@@ -47,6 +47,7 @@ public abstract class EMFState {
 
     public static void clear() {
         frameCounter = 0;
+        traben.entity_model_features.utils.EMFLODHandler.clearLodTimers();
         ETFState.clear();
         clearFrameStatics();
     }
