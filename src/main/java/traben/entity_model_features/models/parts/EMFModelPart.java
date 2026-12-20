@@ -143,7 +143,11 @@ public abstract class EMFModelPart extends ModelPart {
                 );
             }
 
-            switch (choice) {
+            // the debug lines are depth tested, so they must not be requested in the outline pass (it has no depth target)
+            boolean isOutlinePass = vertices instanceof ETFVertexConsumer etfConsumer
+                    && etfConsumer.etf$getRenderLayer() != null
+                    && etfConsumer.etf$getRenderLayer().isOutline();
+            if (!isOutlinePass) switch (choice) {
                 case LINES ->{
                     if (vertices instanceof ETFVertexConsumer etfVertexConsumer) {
                         URenderTypeToVertexConsumer provider = etfVertexConsumer.etf$getProvider();
@@ -273,6 +277,17 @@ public abstract class EMFModelPart extends ModelPart {
                 if (provider == null) return;
 
                 RenderType layerModified = EMFState.getLayerFromRecentFactoryOrETFOverrideOrTranslucent(textureOverride);
+                if (originalLayer.isOutline()) {
+                    // the outline pass must only receive outline layers, the regular layers are depth tested and the
+                    // outline pass has no depth target (null pipeline crash on vulkan), so outline the override texture
+                    layerModified = layerModified.outline().orElseGet(() ->
+                            //#if MC >= 12111
+                            //$$ RenderTypes
+                            //#else
+                            RenderType
+                            //#endif
+                                    .outline(textureOverride));
+                }
                 //#if MC >= 26.3
                 //$$ // 26.3+ draws translucent model submits in an OIT phase, a layer without OIT pipelines (e.g. the cutout
                 //$$ // body layer during the ender dragon's eyes submit) crashes the frame if requested there, so skip the override
@@ -331,7 +346,8 @@ public abstract class EMFModelPart extends ModelPart {
                 //#endif
         );
 
-        if (newConsumer instanceof ETFVertexConsumer newETFConsumer) {
+        // no emissive or enchanted overlays in the outline pass
+        if (!layerModified.isOutline() && newConsumer instanceof ETFVertexConsumer newETFConsumer) {
             ETFTexture etfTexture = newETFConsumer.etf$getETFTexture();
             if (etfTexture == null) return;
             ETFUtils2.RenderMethodForOverlay renderMethodForOverlay = (prov, ligh) -> renderLikeVanilla(matrices, prov, ligh, overlay,
@@ -496,7 +512,8 @@ public abstract class EMFModelPart extends ModelPart {
                     //the same ETFVertexConsumer down stream
                     RenderType layer = etfVertexConsumer.etf$getRenderLayer();
                     //are these render required objects valid?
-                    if (provider != null && layer != null) {
+                    //no overlays in the outline pass, they are depth tested and it has no depth target
+                    if (provider != null && layer != null && !layer.isOutline()) {
                         //attempt special renders as eager OR checks
                         ETFUtils2.RenderMethodForOverlay renderMethodForOverlay = (prov, ligh) -> renderLikeVanilla(matrices, prov, ligh, overlay,
                                 //#if MC >= 12100
