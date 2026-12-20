@@ -47,9 +47,9 @@ public abstract class EMFLODHandler {
         int factorByFOV = (int) (factor *
 
                 //#if MC >= 26.2
-                //$$ Minecraft.getInstance().gameRenderer.gameRenderState().levelRenderState.cameraRenderState.hudFov
+                //$$ Minecraft.getInstance().gameRenderer.mainCamera().getFov()
                 //#elseif MC >= 26.1
-                //$$ Minecraft.getInstance().gameRenderer.getGameRenderState().levelRenderState.cameraRenderState.hudFov
+                //$$ Minecraft.getInstance().gameRenderer.getMainCamera().getFov()
                 //#else
                 lastFOV
                 //#endif
