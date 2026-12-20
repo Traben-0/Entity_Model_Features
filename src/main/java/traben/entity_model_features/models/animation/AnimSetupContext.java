@@ -11,6 +11,9 @@ public class AnimSetupContext implements AutoCloseable {
 
     public OldEMFAnimationHandler oldAnimationHandler;
     public HashMap<String, EMFModelPart> allPartsBySingleAndFullHeirachicalId;
+    // Vanilla part name aliases of parts keyed by their OptiFine names, only used if a part id is not found at all in
+    // allPartsBySingleAndFullHeirachicalId, so they never take priority over e.g. a custom part using a vanilla name
+    private Map<String, EMFModelPart> vanillaPartNameAliases;
     // Remembers the getModelFromHierarchicalId() results of this setup, misses included, as the part map no longer changes
     private final HashMap<String, EMFModelPart> hierarchicalIdResults = new HashMap<>();
 
@@ -22,9 +25,19 @@ public class AnimSetupContext implements AutoCloseable {
             OldEMFAnimationHandler oldAnimationHandler,
             HashMap<String, EMFModelPart> allPartsBySingleAndFullHeirachicalId
     ) {
+        this(modelName, oldAnimationHandler, allPartsBySingleAndFullHeirachicalId, Map.of());
+    }
+
+    public AnimSetupContext(
+            String modelName,
+            OldEMFAnimationHandler oldAnimationHandler,
+            HashMap<String, EMFModelPart> allPartsBySingleAndFullHeirachicalId,
+            Map<String, EMFModelPart> vanillaPartNameAliases
+    ) {
         this.modelName = modelName;
         this.oldAnimationHandler = oldAnimationHandler;
         this.allPartsBySingleAndFullHeirachicalId = allPartsBySingleAndFullHeirachicalId;
+        this.vanillaPartNameAliases = vanillaPartNameAliases == null ? Map.of() : vanillaPartNameAliases;
     }
 
     public @Nullable EMFModelPart getModelFromHierarchicalId(String hierarchId) {
@@ -32,6 +45,9 @@ public class AnimSetupContext implements AutoCloseable {
             return hierarchicalIdResults.get(hierarchId);
         }
         EMFModelPart part = getModelFromHierarchicalId(hierarchId, allPartsBySingleAndFullHeirachicalId);
+        if (part == null && !vanillaPartNameAliases.isEmpty()) {
+            part = getModelFromHierarchicalId(hierarchId, vanillaPartNameAliases);
+        }
         hierarchicalIdResults.put(hierarchId, part);
         return part;
     }
@@ -40,6 +56,7 @@ public class AnimSetupContext implements AutoCloseable {
     public void close() {
         oldAnimationHandler = null;
         allPartsBySingleAndFullHeirachicalId = null;
+        vanillaPartNameAliases = Map.of();
         hierarchicalIdResults.clear();
     }
 

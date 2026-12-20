@@ -695,11 +695,15 @@ public class EMFModelHandler {
 
     /**
      * Parts of models with known OptiFine part names are keyed by their OptiFine name in the animation part map
-     * (e.g. {@code leg1} instead of {@code right_hind_leg}), this also allows the vanilla names to be used in
-     * animations. The OptiFine names, and any custom part ids, always take priority over these aliases.
+     * (e.g. {@code leg1} instead of {@code right_hind_leg}), these aliases also allow the vanilla names to be used in
+     * animations.<p>
+     * They must be kept apart from the part map, and only be used when a part id cannot be found in it at all.
+     * Custom part ids are keyed as {@code EMF_<id>} and only found by the fallback lookups, so a vanilla name alias in
+     * the part map would take priority over a custom part using that name, e.g. Fresh Animations' custom witch
+     * {@code hat} part would be replaced by the vanilla witch hat ({@code headwear}).
      */
-    static void addVanillaPartNameAliases(final Map<String, EMFModelPart> partsByHierarchicalId, final Map<String, String> optifinePartNameMap) {
-        if (optifinePartNameMap.isEmpty()) return;
+    static Map<String, EMFModelPart> getVanillaPartNameAliases(final Map<String, EMFModelPart> partsByHierarchicalId, final Map<String, String> optifinePartNameMap) {
+        if (optifinePartNameMap.isEmpty()) return Map.of();
         Map<String, EMFModelPart> aliases = new HashMap<>();
         for (Map.Entry<String, EMFModelPart> entry : partsByHierarchicalId.entrySet()) {
             String[] segments = entry.getKey().split(":");
@@ -715,7 +719,8 @@ public class EMFModelHandler {
                 aliases.putIfAbsent(String.join(":", segments), entry.getValue());
             }
         }
-        aliases.forEach(partsByHierarchicalId::putIfAbsent);
+        aliases.keySet().removeAll(partsByHierarchicalId.keySet());
+        return aliases;
     }
 
     public void setupAnimationsFromJemToModel(EMFJemData jemData, EMFModelPartRoot emfRootPart, int variantNum) {
@@ -725,10 +730,10 @@ public class EMFModelHandler {
         allPartsBySingleAndFullHeirachicalId.put("root", emfRootPart);
         Map<String, String> optifinePartNameMap = EMFModelMappings.getMapOf(emfRootPart.modelName, null);
         allPartsBySingleAndFullHeirachicalId.putAll(emfRootPart.getAllChildPartsAsAnimationMap("", variantNum, optifinePartNameMap));
-        addVanillaPartNameAliases(allPartsBySingleAndFullHeirachicalId, optifinePartNameMap);
+        var vanillaPartNameAliases = getVanillaPartNameAliases(allPartsBySingleAndFullHeirachicalId, optifinePartNameMap);
 
         OldEMFAnimationHandler oldAnimationHandler = new OldEMFAnimationHandler(jemData.directoryContext.getFileNameWithType());
-        var context = new AnimSetupContext(jemData.directoryContext.getFileNameWithType(), oldAnimationHandler, allPartsBySingleAndFullHeirachicalId);
+        var context = new AnimSetupContext(jemData.directoryContext.getFileNameWithType(), oldAnimationHandler, allPartsBySingleAndFullHeirachicalId, vanillaPartNameAliases);
 
         if (printing) {
             EMFUtils.log(" > finalAnimationsForModel =");

@@ -15,6 +15,8 @@ import org.junit.jupiter.params.provider.EnumSource;
 import traben.entity_model_features.EMF;
 import traben.entity_model_features.EMFManager;
 import traben.entity_model_features.config.EMFConfig;
+import traben.entity_model_features.models.animation.AnimSetupContext;
+import traben.entity_model_features.models.parts.EMFModelPart;
 import traben.entity_model_features.models.parts.EMFModelPartCustom;
 import traben.entity_model_features.models.parts.EMFModelPartRoot;
 import traben.entity_model_features.models.parts.EMFModelPartVanilla;
@@ -22,7 +24,9 @@ import traben.entity_model_features.test.EMFTestEnvironment;
 import traben.entity_model_features.test.TestResourcePacks;
 import traben.entity_model_features.utils.EMFDirectoryHandler;
 
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.function.Supplier;
@@ -520,6 +524,71 @@ class EMFModelLoadingTest {
             var base = Objects.requireNonNull(directory("skeleton", ".jem"));
             assertTrue(base.isSubFolder);
             assertFalse(base.validForThisBaseOrSubFolderVariants(directory("skeleton", ".properties")));
+        }
+    }
+
+    /** Builds the animation part lookup the same way {@link EMFModelHandler#setupAnimationsFromJemToModel} does. */
+    @Nested
+    class AnimationPartIds {
+
+        /** Like the vanilla witch, whose hat is the OptiFine part {@code headwear}. */
+        private static ModelPart witchRoot() {
+            return new ModelPart(List.of(), Map.of(
+                    "head", part(Map.of(
+                            "hat", part(Map.of("hat_rim", part(Map.of()))),
+                            "nose", part(Map.of("mole", part(Map.of()))))),
+                    "body", part(Map.of("jacket", part(Map.of()))),
+                    "arms", part(Map.of()),
+                    "right_leg", part(Map.of()),
+                    "left_leg", part(Map.of())
+            ));
+        }
+
+        private static AnimSetupContext context(EMFModelPartRoot root) {
+            var parts = new HashMap<String, EMFModelPart>();
+            parts.put("root", root);
+            var optifinePartNames = EMFModelMappings.getMapOf(root.modelName, null);
+            parts.putAll(root.getAllChildPartsAsAnimationMap("", 1, optifinePartNames));
+            return new AnimSetupContext("test", null, parts, EMFModelHandler.getVanillaPartNameAliases(parts, optifinePartNames));
+        }
+
+        @Test
+        void customPartIdWinsOverVanillaPartNameAlias() {
+            // Fresh Animations' witch animates its custom "hat" part, which must not resolve to the vanilla hat ("headwear")
+            packs.file("pack", "minecraft:optifine/cem/witch.jem", """
+                    {
+                      "textureSize": [64, 128],
+                      "models": [
+                        {"part": "head", "id": "head", "attach": false},
+                        {"part": "body", "id": "body", "attach": false, "submodels": [{"id": "hat"}]},
+                        {"part": "headwear", "id": "headwear", "attach": false}
+                      ]
+                    }""").install();
+            var root = assertCustomModel(inject(layer("witch"), witchRoot()), "witch");
+            try (var context = context(root)) {
+                var hat = assertInstanceOf(EMFModelPartCustom.class, context.getModelFromHierarchicalId("hat"));
+                assertSame(hat, context.getModelFromHierarchicalId("body:hat"));
+                assertSame(root.getChild("head").getChild("hat"), context.getModelFromHierarchicalId("headwear"));
+            }
+        }
+
+        @Test
+        void vanillaPartNameAliasesResolveWithoutCustomPart() {
+            // #594, the vanilla names can still be used when nothing else uses them
+            packs.file("pack", "minecraft:optifine/cem/witch.jem", """
+                    {
+                      "textureSize": [64, 128],
+                      "models": [
+                        {"part": "headwear", "id": "headwear", "attach": false}
+                      ]
+                    }""").install();
+            var root = assertCustomModel(inject(layer("witch"), witchRoot()), "witch");
+            var vanillaHat = root.getChild("head").getChild("hat");
+            try (var context = context(root)) {
+                assertSame(vanillaHat, context.getModelFromHierarchicalId("headwear"));
+                assertSame(vanillaHat, context.getModelFromHierarchicalId("hat"));
+                assertSame(vanillaHat, context.getModelFromHierarchicalId("head:hat"));
+            }
         }
     }
 
