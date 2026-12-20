@@ -1,5 +1,5 @@
 
-[???]
+[3.3.17]
 - added `swing_progress_right` & `swing_progress_left` animation variables (#249)
 - fixed `is_swinging_right_arm` & `is_swinging_left_arm` reporting the wrong arm for offhand swings, or for swings after an offhand item use (#249)
 - fixed animations not working on parts referenced by their vanilla names in models with OptiFine part names, e.g. `right_hind_leg` on cows, pigs & sheep (#594)
