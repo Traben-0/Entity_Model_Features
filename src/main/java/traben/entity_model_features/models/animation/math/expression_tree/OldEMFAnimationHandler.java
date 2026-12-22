@@ -27,6 +27,8 @@ public class OldEMFAnimationHandler extends EMFAnimationHandler {
     public final HashMap<String, Consumer<Float>> resultConsumers = new HashMap<>();
 
     public final ETFLruCache<UUID, ConcurrentHashMap<String, Float>> lastResultsPerEntity = new ETFLruCache<>();
+    /** Frame each entity's cached results were last computed on, so a stale pose is never re-applied. */
+    private final ETFLruCache<UUID, Float> lastAnimatedFrame = new ETFLruCache<>();
 
     public OldEMFAnimationHandler(String modelName) {
         super(modelName, new ArrayList<>());
@@ -98,9 +100,11 @@ public class OldEMFAnimationHandler extends EMFAnimationHandler {
 
     @Override
     protected void animateInner(ModelPart[] pausedParts){
+        var state = EMFState.state();
         Map<String, Float> prevVals = prevResultsOfEntity();
-        //noinspection deprecation
-        boolean skip = prevVals != null && EMFLODHandler.isLODSkippingThisFrame(modelName);
+        Float frame = state == null ? null : lastAnimatedFrame.get(state.uuid());
+        boolean skip = prevVals != null && EMFLODHandler.canReuseCache(frame == null ? EMFLODHandler.NO_CACHE : frame);
+        if (!skip && state != null) lastAnimatedFrame.put(state.uuid(), EMFLODHandler.cacheFrame());
 
         for (var line : lines()) {
             if (pausedParts != null) {

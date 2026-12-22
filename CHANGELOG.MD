@@ -1,3 +1,6 @@
+[???]
+- fixed most issues with the animation LOD setting desyncing model layers (e.g. sheep wool, villager clothes, and horse markings)
+
 
 [3.3.17]
 - added `swing_progress_right` & `swing_progress_left` animation variables (#249)

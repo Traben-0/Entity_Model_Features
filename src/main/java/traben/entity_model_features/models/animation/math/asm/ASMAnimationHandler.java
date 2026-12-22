@@ -35,7 +35,7 @@ public class ASMAnimationHandler extends EMFAnimationHandler {
     private VarConsumer varConsumer = null;
 
     private final boolean lod = EMF.config().getConfig().animationLODDistance != 0;
-    private final ETFLruCache<UUID, AnimVars> lastResultsPerEntity = lod ? new ETFLruCache<>() : null;
+    private final ETFLruCache<UUID, CachedAnimVars> lastResultsPerEntity = lod ? new ETFLruCache<>() : null;
 
     public final int delegateIndex;
 
@@ -55,26 +55,32 @@ public class ASMAnimationHandler extends EMFAnimationHandler {
     @Override
     protected void animateInner(ModelPart[] pausedParts) throws Throwable {
         var state = EMFState.state();
-        if (lod && EMFLODHandler.isLODSkippingThisFrame(modelName)) {
-            if (state != null) {
-                if (canLODPause(state)) {
-                    animateInnerLOD(state);
-                    return;
-                }
+        if (lod && state != null) {
+            CachedAnimVars cached = lastResultsPerEntity.get(state.uuid());
+            if (canLODPause(cached)) {
+                animateInnerLOD(cached);
+                return;
             }
         }
         animateInnerNoLOD(state);
     }
 
     boolean canLODPause(@NotNull EMFEntityRenderState state) {
-        return lastResultsPerEntity.containsKey(state.uuid());
+        return canLODPause(lastResultsPerEntity.get(state.uuid()));
+    }
+
+    private boolean canLODPause(@Nullable CachedAnimVars cached) {
+        // Still ask when nothing is cached, so a layer's first appearance refreshes the entity's other layers
+        return EMFLODHandler.canReuseCache(cached == null ? EMFLODHandler.NO_CACHE : cached.frame());
     }
 
     void animateInnerLOD(EMFEntityRenderState state) {
-        AnimVars vars = lastResultsPerEntity.get(state.uuid());
-        if (vars != null) {
-            varConsumer.accept(vars, false);
-        }
+        CachedAnimVars cached = lastResultsPerEntity.get(state.uuid());
+        if (cached != null) animateInnerLOD(cached);
+    }
+
+    private void animateInnerLOD(@NotNull CachedAnimVars cached) {
+        varConsumer.accept(cached.vars(), false);
     }
 
     void animateInnerNoLOD(EMFEntityRenderState state) throws Throwable {
@@ -83,7 +89,7 @@ public class ASMAnimationHandler extends EMFAnimationHandler {
         compiledAnimationExecutor.execute(vars.floats(), vars.bools());
 
         varConsumer.accept(vars, true);
-        if (lod && state != null) lastResultsPerEntity.put(state.uuid(), vars);
+        if (lod && state != null) lastResultsPerEntity.put(state.uuid(), new CachedAnimVars(vars, EMFLODHandler.cacheFrame()));
 
         if (logsASM) asmLog(asmVariableHandler, vars, "End ASM anim with variable state:");
     }
@@ -281,4 +287,6 @@ public class ASMAnimationHandler extends EMFAnimationHandler {
     }
 
     private record AnimVars(float[] floats, boolean[] bools) { }
+
+    private record CachedAnimVars(AnimVars vars, float frame) { }
 }

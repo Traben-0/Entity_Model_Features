@@ -16,7 +16,6 @@ import traben.entity_model_features.models.IEMFModel;
 import traben.entity_model_features.models.animation.math.EMFMath;
 import traben.entity_model_features.models.parts.EMFModelPartRoot;
 import traben.entity_model_features.utils.EMFEntity;
-import traben.entity_model_features.utils.EMFLODHandler;
 import traben.entity_texture_features.features.state.ETFEntityRenderState;
 import traben.entity_texture_features.features.state.ETFSubmitData;
 import traben.entity_texture_features.features.state.HoldsETFRenderState;
@@ -172,6 +171,12 @@ public interface EMFEntityRenderState extends ETFEntityRenderState {
 
     EMFState.EMFStateStaticSnapshot getEMFStateSnapshot();
     void setEMFStateSnapshot(EMFState.EMFStateStaticSnapshot snapshot);
+
+    /** Frame the cached LOD decision was made for, NaN if none. Shared by every model and submit of this state. */
+    float lodFrame();
+    /** The entity's most recent animation update frame, as decided at {@link #lodFrame()}. */
+    float lodUpdateFrame();
+    void setLod(float frame, float updateFrame);
 
     //#if MC >= 1.21.9
     @Override
@@ -333,7 +338,6 @@ public interface EMFEntityRenderState extends ETFEntityRenderState {
                 EMFManager.getInstance().entityForDebugPrint = null;
             }
         }
-        EMFLODHandler.setNullLodFrameSkipping();
     }
 
     @Override

@@ -16,6 +16,7 @@ import traben.entity_model_features.models.EMFModelMappings;
 import traben.entity_model_features.models.EMFModel_ID;
 import traben.entity_model_features.models.parts.EMFModelPartRoot;
 import traben.entity_model_features.utils.EMFEntity;
+import traben.entity_model_features.utils.EMFLODHandler;
 import traben.entity_model_features.utils.EMFUtils;
 import traben.entity_texture_features.ETF;
 import traben.entity_texture_features.features.state.ETFState;
@@ -47,6 +48,7 @@ public abstract class EMFState {
 
     public static void clear() {
         frameCounter = 0;
+        EMFLODHandler.clear();
         ETFState.clear();
         clearFrameStatics();
     }

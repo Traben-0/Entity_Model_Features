@@ -96,6 +96,12 @@ public class EMFEntityRenderStateViaReference extends ETFEntityRenderStateViaRef
     @Override public EMFState.EMFStateStaticSnapshot getEMFStateSnapshot() {return snapshot;}
     @Override public void setEMFStateSnapshot(EMFState.EMFStateStaticSnapshot snapshot) {this.snapshot = snapshot;}
 
+    float lodFrame = Float.NaN;
+    float lodUpdateFrame = Float.NaN;
+    @Override public float lodFrame() { return lodFrame; }
+    @Override public float lodUpdateFrame() { return lodUpdateFrame; }
+    @Override public void setLod(float frame, float updateFrame) { lodFrame = frame; lodUpdateFrame = updateFrame; }
+
     float shadowSize = Float.NaN;
     @Override public float shadowSize() { return shadowSize; }
     @Override public void setShadowSize(float shadowSize) { this.shadowSize = shadowSize; }

@@ -4,7 +4,6 @@ import net.minecraft.client.model.geom.ModelPart;
 import traben.entity_model_features.EMF;
 import traben.entity_model_features.models.animation.EMFAnimationHandler;
 import traben.entity_model_features.models.animation.state.EMFState;
-import traben.entity_model_features.utils.EMFLODHandler;
 import traben.entity_model_features.utils.EMFUtils;
 
 import java.util.List;
@@ -26,21 +25,19 @@ public class MultiASMAnimationHandler extends EMFAnimationHandler {
 
         var state = EMFState.state();
 
-        if (lod && EMFLODHandler.isLODSkippingThisFrame(modelName)) {
-            if (state != null) {
-                boolean canLODPause = true;
+        if (lod && state != null) {
+            boolean canLODPause = true;
+            for (ASMAnimationHandler delegate : delegates) {
+                if (!delegate.canLODPause(state)) {
+                    canLODPause = false;
+                    break;
+                }
+            }
+            if (canLODPause) {
                 for (ASMAnimationHandler delegate : delegates) {
-                    if (!delegate.canLODPause(state)) {
-                        canLODPause = false;
-                        break;
-                    }
+                    delegate.animateInnerLOD(state);
                 }
-                if (canLODPause) {
-                    for (ASMAnimationHandler delegate : delegates) {
-                        delegate.animateInnerLOD(state);
-                    }
-                    return;
-                }
+                return;
             }
         }
 
