@@ -7,6 +7,7 @@ import net.minecraft.network.chat.Component;
 import org.apache.logging.log4j.LogManager;
 import traben.entity_model_features.config.EMFConfig;
 import traben.entity_model_features.mod_compat.PALCompat;
+import traben.entity_model_features.mod_compat.RealCameraCompat;
 import traben.entity_model_features.models.animation.state.EMFEntityRenderState;
 import traben.entity_model_features.models.animation.state.EMFEntityRenderStateViaReference;
 import traben.entity_model_features.models.animation.state.EMFState;
@@ -118,6 +119,8 @@ public class EMF {
             } catch (Exception ignored) {}
         }
         //#endif
+
+        RealCameraCompat.init();
 
         //#if MC >= 1.21.9
         ETFSubmitData.DATA_IN.add((data, vanilla)->{
