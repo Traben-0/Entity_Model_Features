@@ -1,12 +1,17 @@
 import com.replaymod.gradle.preprocess.Node
 
 
+buildscript {
+    // see the launch tests region below
+    if (file("../launch_test").exists()) dependencies { classpath("traben:launch-test") }
+}
+
 plugins {
     // This marks the current project as the root of a multi-version project.
     // Any project using `gg.essential.multi-version` must have a parent with this root plugin applied.
     // Advanced users may use multiple (potentially independent) multi-version trees in different sub-projects.
     // This is currently equivalent to applying `com.replaymod.preprocess-root`.
-    id("gg.essential.loom") version "1.15.52" apply false // https://repo.essential.gg/#/public/gg/essential/loom/gg.essential.loom.gradle.plugin
+    id("gg.essential.loom") version "1.15.54" apply false // https://repo.essential.gg/#/public/gg/essential/loom/gg.essential.loom.gradle.plugin
     id("gg.essential.multi-version.root")
 }
 
@@ -86,3 +91,10 @@ preprocess {
     // manually.
 //    forge11202.link(forge10809, file("versions/1.12.2-1.8.9.txt"))
 }
+
+//region LAUNCH TESTS
+
+// ./gradlew launchTest opens the dev client of every version, and checks that all mixins apply. This is a plugin in a folder
+// next to this one, see the README there. Without that folder, like on GitHub, only these tests are missing
+if (file("../launch_test").exists()) apply(plugin = "traben.launch-test")
+//endregion

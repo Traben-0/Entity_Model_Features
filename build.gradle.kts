@@ -99,11 +99,11 @@ dependencies {
 
     //region MOD DEPENDENCIES
 
-    fun modImpl(modPrefix: String, vararg versions: Pair<Int, String?>): Boolean {
+    fun modCompile(modPrefix: String, vararg versions: Pair<Int, String?>): Boolean {
         for ((versionMC, versionMod) in versions) {
             if (platform.mcVersion >= versionMC) {
                 return if (versionMod != null) {
-                    modImplementation("$modPrefix$versionMod") {
+                    modCompileOnly("$modPrefix$versionMod") {
                         exclude("net.fabricmc.fabric-api")
                         isTransitive = true
                     }
@@ -132,14 +132,8 @@ dependencies {
         modImplementation("maven.modrinth:entitytexturefeatures:$etf")
     }
 
-//    modImpl("maven.modrinth:ebe:",
-//        12104 to "YokFoILZ",
-//        12102 to "fOVHsM6M",
-//        12100 to "HBZAPs3u",
-//        )
-
     "IRIS" setVar (
-            modImpl("maven.modrinth:iris:",
+            modCompile("maven.modrinth:iris:",
                 26_02_00 to ver("3uIIps8q", null, "1.11.2+26.2-neoforge"),
                 26_01_00 to ver("MwcLS51S", null, "YEGDGnJM"),
                 //1_21_11 to ver("TSXvi2yD", null,  "t3ruzodq"), //"k9tHcfnb"), //todo why does this break
@@ -150,14 +144,14 @@ dependencies {
                 1_20_04 to ver("hq98tuSS", null,  null),
                 1_20_02 to ver("Cjwm9s3i", null,  null),
                 1_20_00 to ver("s5eFLITc", null,  null),
-            ) or modImpl("maven.modrinth:oculus:", // forge iris port
+            ) or modCompile("maven.modrinth:oculus:", // forge iris port
                 1_20_02 to null,
                 1_20_00 to ver(null, "iQ1SwGc3", null),
             )
             )
 
     if (platform.isFabric) {
-        modImpl(
+        modCompile(
             "maven.modrinth:modmenu:",
             26_02_00 to "TLnEHUyx",
             26_01_00 to "XIDyVLo7",
@@ -241,23 +235,6 @@ if (!platform.isFabric) {
     tasks.withType<net.fabricmc.loom.task.launch.GenerateDLIConfigTask>().configureEach {
         notCompatibleWithConfigurationCache("Loom's GenerateDLIConfigTask uses Task.project at execution time")
     }
-}
-
-if (mcVersion >= 26_04_00) {
-    // 26.4-rc-2 ships LWJGL "3.4.3-mojang", which loom 1.15.53 can't parse when checking if LWJGL needs upgrading.
-    // LWJGL 3.4.3 needs no upgrade, so skip that processor. Remove once loom handles the version suffix.
-    (loom as net.fabricmc.loom.LoomGradleExtension).libraryProcessors.set(
-        net.fabricmc.loom.configuration.providers.minecraft.library.LibraryProcessorManager.DEFAULT_LIBRARY_PROCESSORS.map { factory ->
-            net.fabricmc.loom.configuration.providers.minecraft.library.LibraryProcessorManager.LibraryProcessorFactory { platform, context ->
-                val processor = factory.apply(platform, context)
-                if (processor is net.fabricmc.loom.configuration.providers.minecraft.library.processors.LWJGL3UpgradeLibraryProcessor) {
-                    object : net.fabricmc.loom.configuration.providers.minecraft.library.LibraryProcessor(platform, context) {
-                        override fun getApplicationResult() = ApplicationResult.DONT_APPLY
-                    }
-                } else processor
-            }
-        }
-    )
 }
 
 if (platform.isUnobfuscated) {
