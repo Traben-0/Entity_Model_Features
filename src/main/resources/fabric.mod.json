@@ -39,12 +39,12 @@
   "depends": {
     "fabricloader": "*",
     "minecraft": "*",
-    "entity_texture_features": ">=7.2"
+    "entity_texture_features": ">=7.2.12"
   },
   "breaks": {
     "optifabric": "*",
     "cem": "*",
-    "entity_texture_features": "<7.2",
+    "entity_texture_features": "<7.2.12",
     "entity_sound_features": "<0.8.2"
   },
   "custom": {
