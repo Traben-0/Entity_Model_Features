@@ -21,14 +21,6 @@ plugins {
     id("me.modmuss50.mod-publish-plugin") version "2.0.0-beta.1"
 }
 
-//tasks.compileKotlin.setJvmDefault("all")
-//tasks.withType<KotlinCompile> {
-//    kotlinOptions {
-//        languageVersion = "1.9"
-//        apiVersion = "1.9"
-//    }
-//}
-
 repositories {
     mavenCentral()
     // only Modrinth mods come from here, and only from here, so their lookups skip the other repositories
@@ -66,36 +58,8 @@ val accessWidener = "entity_model_features_" + when {
     else -> throw IllegalStateException("Unsupported version: $mcVersion")
 } + ".accesswidener"
 
-//val common = registerStripReferencesAttribute("common") {
-//    excludes.add("net.minecraft")
-//}
 
 dependencies {
-    // If you are depending on a multi-version library following the same scheme as the Essential libraries (that is
-    // e.g. `elementa-1.8.9-forge`), you can `toString` `platform` directly to get the respective artifact id.
-//    api("gg.essential:elementa:710")
-
-
-    // universalcraft neoforge is just forge currently
-//    val ucVer =
-//        if(platform.isNeoForge) platform.toString().replace("neo","")
-//        else platform.toString()
-//
-//    compileOnly("gg.essential:universalcraft-$ucVer:415"){
-//        // Setting the attribute to `true` will cause the transformer to apply to this specific artifact
-//        attributes { attribute(common, true) }
-//    }
-//    compileOnly("gg.essential:elementa:710"){
-//        attributes { attribute(common, true) }
-//    }
-//    compileOnly("gg.essential:vigilance:306"){
-//        attributes { attribute(common, true) }
-//        exclude(group = "gg.essential", module = "elementa")
-//    }
-//
-//    implementation(include("gg.essential:elementa:710")!!)
-//    implementation(include("gg.essential:universalcraft-$ucVer:415")!!)
-//    implementation(include("gg.essential:vigilance:306")!!)
 
     //region MOD DEPENDENCIES
 
