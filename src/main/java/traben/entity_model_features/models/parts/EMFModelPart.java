@@ -357,8 +357,9 @@ public abstract class EMFModelPart extends ModelPart {
                     //$$ red, green, blue, alpha
                     //#endif
             );
-            ETFUtils2.renderEmissive(etfTexture, provider, newETFConsumer.etf$getRenderLayer(), renderMethodForOverlay);
-            ETFUtils2.renderEnchanted(etfTexture, provider, light, renderMethodForOverlay);
+            RenderType layer = newETFConsumer.etf$getRenderLayer();
+            ETFUtils2.renderEmissive(etfTexture, provider, layer, renderMethodForOverlay);
+            ETFUtils2.renderEnchanted(etfTexture, provider, layer, light, renderMethodForOverlay);
         }
     }
 
@@ -523,7 +524,7 @@ public abstract class EMFModelPart extends ModelPart {
                                 //#endif
                         );
                         if (ETFUtils2.renderEmissive(texture, provider, layer, renderMethodForOverlay) |
-                                ETFUtils2.renderEnchanted(texture, provider, light, renderMethodForOverlay)) {
+                                ETFUtils2.renderEnchanted(texture, provider, layer, light, renderMethodForOverlay)) {
                             //reset render layer stuff behind the scenes if special renders occurred
                             //this will also return ETFVertexConsumer held data to normal if the same ETFVertexConsumer
                             //was previously affected by a special render
