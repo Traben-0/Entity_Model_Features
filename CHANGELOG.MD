@@ -2,6 +2,7 @@
 - now requires ETF 7.2.12 or newer
 - fixed most issues with the animation LOD setting desyncing model layers (e.g. sheep wool, villager clothes, and horse markings)
 - fixed emissive textures being hidden behind the model for shulkers, shulker boxes, and mob skulls with custom models
+- fixed `root` animations also moving the first person arm since 3.3.17 (#632)
 
 
 [3.3.17]

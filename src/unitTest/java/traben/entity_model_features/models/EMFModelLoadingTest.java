@@ -4,6 +4,7 @@ package traben.entity_model_features.models;
 
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
@@ -12,6 +13,7 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import traben.entity_model_features.EMF;
 import traben.entity_model_features.EMFManager;
 import traben.entity_model_features.config.EMFConfig;
@@ -546,7 +548,7 @@ class EMFModelLoadingTest {
 
         private static AnimSetupContext context(EMFModelPartRoot root) {
             var parts = new HashMap<String, EMFModelPart>();
-            parts.put("root", root);
+            parts.put("root", root.getPartAnimatedAsRoot());
             var optifinePartNames = EMFModelMappings.getMapOf(root.modelName, null);
             parts.putAll(root.getAllChildPartsAsAnimationMap("", 1, optifinePartNames));
             return new AnimSetupContext("test", null, parts, EMFModelHandler.getVanillaPartNameAliases(parts, optifinePartNames));
@@ -589,6 +591,63 @@ class EMFModelLoadingTest {
                 assertSame(vanillaHat, context.getModelFromHierarchicalId("hat"));
                 assertSame(vanillaHat, context.getModelFromHierarchicalId("head:hat"));
             }
+        }
+
+        /** Like the vanilla vex & allay, which only render their "root" child part. */
+        private static ModelPart vexRoot() {
+            var rootChild = part(Map.of(
+                    "head", part(Map.of()),
+                    "body", part(Map.of("right_arm", part(Map.of()), "left_arm", part(Map.of())))));
+            rootChild.setInitialPose(PartPose.offset(0, -2.5f, 0));
+            rootChild.resetPose();
+            return part(Map.of("root", rootChild));
+        }
+
+        @Test
+        void rootIsTheRootPartWithoutARootChild() {
+            // the custom part with the id "root" must not be used either
+            packs.file("pack", "minecraft:optifine/cem/zombie.jem", """
+                    {
+                      "textureSize": [64, 32],
+                      "models": [
+                        {"part": "root", "id": "root", "attach": true}
+                      ]
+                    }""").install();
+            var root = assertCustomModel(inject("zombie"), "zombie");
+            assertTrue(root.children.values().stream().anyMatch(child -> child instanceof EMFModelPartCustom));
+            try (var context = context(root)) {
+                assertSame(root, context.getModelFromHierarchicalId("root"));
+            }
+        }
+
+        @ParameterizedTest
+        @ValueSource(booleans = {true, false})
+        void rootAnimationsUseTheRootChild(boolean asm) {
+            // #464 & #632
+            packs.file("pack", "minecraft:optifine/cem/vex.jem", """
+                    {
+                      "textureSize": [64, 32],
+                      "models": [
+                        {"part": "body", "id": "body", "attach": true, "animations": [
+                          {"root.ty": "root.ty + 1", "root.rx": "0.5", "body.tx": "root.ty"}
+                        ]}
+                      ]
+                    }""").install();
+            config().asmMaths = asm;
+            var root = assertCustomModel(inject(layer("vex"), vexRoot()), "vex");
+            var rootChild = root.getChild("root");
+            try (var context = context(root)) {
+                assertSame(rootChild, context.getModelFromHierarchicalId("root"));
+            }
+
+            manager().entityRenderCount++;
+            root.animate();
+            assertTrue(root.hasAnimation(), "the animation must not have failed");
+            assertEquals(-1.5f, rootChild.y, "writes, and reads the vanilla position of, the child");
+            assertEquals(0.5f, rootChild.xRot);
+            assertEquals(-1.5f, rootChild.getChild("body").x, "expressions read the same part");
+            assertEquals(0, root.y, "the root itself is not also animated");
+            assertEquals(0, root.xRot);
         }
     }
 

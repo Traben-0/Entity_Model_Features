@@ -79,24 +79,13 @@ public class EMFModelPartRoot extends EMFModelPartVanilla {
         return this;
     }
 
-    @Override
-    protected @Nullable Consumer<PoseStack> getAttachmentPositioner(EMFAttachment.Type type) {
-        for (ModelPart p : children.values()) {
-            if (p instanceof EMFModelPart part) {
-                var subConsumer = part.getAttachmentPositioner(type);
-                if (subConsumer != null) {
-                    return (stack) -> {
-                        // A child used by the vanilla model in place of this root already applies this root's transform
-                        // e.g. vex & allay, checked here as that is only known after the model is constructed
-                        if (!(part instanceof EMFModelPartVanilla vanilla && vanilla.appliesEMFRootTransform)) {
-                            this.translateAndRotate(stack);
-                        }
-                        subConsumer.accept(stack);
-                    };
-                }
-            }
-        }
-        return null;
+    /**
+     * The part that animations refer to as {@code root}.<p>
+     * Some vanilla models have a child part also called "root", which can even be the only root they render, e.g. vex
+     * & allay, so that child takes priority over this part. Custom parts are never used, whatever their id is.
+     */
+    public EMFModelPartVanilla getPartAnimatedAsRoot() {
+        return vanillaChildren.get("root") instanceof EMFModelPartVanilla child ? child : this;
     }
 
     // construct vanilla root

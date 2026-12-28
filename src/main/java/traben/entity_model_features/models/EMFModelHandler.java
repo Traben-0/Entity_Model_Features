@@ -728,7 +728,7 @@ public class EMFModelHandler {
         boolean printing = EMF.config().getConfig().logModelCreationData;
 
         HashMap<String, EMFModelPart> allPartsBySingleAndFullHeirachicalId = new HashMap<>();
-        allPartsBySingleAndFullHeirachicalId.put("root", emfRootPart);
+        allPartsBySingleAndFullHeirachicalId.put("root", emfRootPart.getPartAnimatedAsRoot());
         Map<String, String> optifinePartNameMap = EMFModelMappings.getMapOf(emfRootPart.modelName, null);
         allPartsBySingleAndFullHeirachicalId.putAll(emfRootPart.getAllChildPartsAsAnimationMap("", variantNum, optifinePartNameMap));
         var vanillaPartNameAliases = getVanillaPartNameAliases(allPartsBySingleAndFullHeirachicalId, optifinePartNameMap);
