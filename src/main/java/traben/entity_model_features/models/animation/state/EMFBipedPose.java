@@ -7,6 +7,11 @@ import traben.entity_model_features.EMFAnimationApi;
 import traben.entity_model_features.models.IEMFModel;
 import traben.entity_model_features.models.parts.EMFModelPartRoot;
 
+//#if MC >= 26.1
+//$$ import org.joml.Quaternionf;
+//$$ import org.joml.Vector3f;
+//#endif
+
 public class EMFBipedPose {
 
     private final PosePart head;
@@ -43,6 +48,11 @@ public class EMFBipedPose {
         if (!cancel) {
             head.applyTo(model.head, vanillaInitialPose(model, model.head, "head"));
             body.applyTo(model.body, vanillaInitialPose(model, model.body, "body"));
+            //#if MC >= 26.1
+            //$$ if (model.root().hasChild("waist")) {
+            //$$     moveWaistWithBody(model, model.root().getChild("waist"));
+            //$$ }
+            //#endif
             leftArm.applyTo(model.leftArm, vanillaInitialPose(model, model.leftArm, "left_arm"));
             rightArm.applyTo(model.rightArm, vanillaInitialPose(model, model.rightArm, "right_arm"));
             leftLeg.applyTo(model.leftLeg, vanillaInitialPose(model, model.leftLeg, "left_leg"));
@@ -55,6 +65,31 @@ public class EMFBipedPose {
         boolean finalCancel = cancel;
         EMFState.animationHooks.forEach(hook -> hook.onBipedPoseCopyEnd(this, model, finalCancel));
     }
+
+    //#if MC >= 26.1
+    //$$ /**
+    //$$  * The body cube of baby leggings is in a "waist" part next to their empty "body" part, and vanilla never poses it.
+    //$$  * Moves it as though it was a child of the body, which must have already been posed.
+    //$$  */
+    //$$ private static void moveWaistWithBody(HumanoidModel<?> model, ModelPart waist) {
+    //$$     ModelPart body = model.body;
+    //$$     PartPose bodyPose = vanillaInitialPose(model, body, "body");
+    //$$     PartPose waistPose = vanillaInitialPose(model, waist, "waist");
+    //$$     Vector3f offset = new Vector3f(waistPose.x() - bodyPose.x(), waistPose.y() - bodyPose.y(), waistPose.z() - bodyPose.z())
+    //$$             .mul(body.xScale, body.yScale, body.zScale)
+    //$$             .rotate(new Quaternionf().rotationZYX(body.zRot, body.yRot, body.xRot));
+    //$$
+    //$$     waist.x = body.x + offset.x;
+    //$$     waist.y = body.y + offset.y;
+    //$$     waist.z = body.z + offset.z;
+    //$$     waist.xRot = body.xRot;
+    //$$     waist.yRot = body.yRot;
+    //$$     waist.zRot = body.zRot;
+    //$$     waist.xScale = body.xScale;
+    //$$     waist.yScale = body.yScale;
+    //$$     waist.zScale = body.zScale;
+    //$$ }
+    //#endif
 
     /**
      * The vanilla default pose of a part, ignoring any jem changes.
