@@ -370,7 +370,8 @@ public class EMFModelHandler {
             mobNameForFileAndMap.setMapIdAndAddFallbackModel("chestplate");
             return;
         } else if (originalLayerName.endsWith("_leggings")) {
-            mobNameForFileAndMap.setMapIdAndAddFallbackModel("leggings");
+            // 26.1+ baby armor meshes have their leggings body cube in a separate "waist" part
+            mobNameForFileAndMap.setMapIdAndAddFallbackModel(root.hasChild("waist") ? "leggings_baby" : "leggings", "leggings");
             return;
         } else if (originalLayerName.endsWith("_boots")) {
             mobNameForFileAndMap.setMapIdAndAddFallbackModel("boots");

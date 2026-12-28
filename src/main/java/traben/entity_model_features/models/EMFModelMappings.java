@@ -226,13 +226,10 @@ public class EMFModelMappings {
                 .parts(genericNonPlayerBiped);
         //#if MC >= 26.1
         //$$ OptifineMapper.models("leggings_baby")
-        //$$         .parts(Map.ofEntries(
-        //$$                 partMapping("body", "waist"),
-        //$$                 partMapping("right_arm"),
-        //$$                 partMapping("left_leg"),
-        //$$                 partMapping("right_leg")
-        //$$                 )
-        //$$         );
+        //$$         .parts(new HashMap<>(genericNonPlayerBiped) {{
+        //$$             // the vanilla baby leggings body cube is in "waist", their "body" part is empty
+        //$$             put("body", "waist");
+        //$$         }});
         //#else
         OptifineMapper.models("leggings_baby")
                 .parts(genericNonPlayerBiped);

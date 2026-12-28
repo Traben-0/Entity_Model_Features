@@ -174,6 +174,14 @@ class EMFModelHandlerTest {
         }
 
         @Test
+        void leggingsWithAWaistUseTheBabyMapping() {
+            // 26.1+ baby armor meshes, the .jem fallback is still the generic one
+            var root = new ModelPart(List.of(), Map.of("waist", emptyPart()));
+            assertModel(remap("zombie_baby", "leggings", "", root), "zombie_baby_leggings", "leggings_baby",
+                    "zombie_leggings", "leggings");
+        }
+
+        @Test
         void armorPiecesSkipTheNameSwitch() {
             // "creeper_armor" is renamed, but an "_helmet" layer returns before reaching that switch
             assertModel(remap("creeper_armor", "helmet"), "creeper_armor_helmet", "helmet", "helmet");
