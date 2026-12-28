@@ -196,15 +196,19 @@ final class EMFSodiumVertexWriter {
                 final Field formatField = vertexClass.getField("FORMAT");
                 final MethodHandles.Lookup lookup = MethodHandles.publicLookup();
                 // newer sodium prefixes these api methods with "sodium$", older versions do not
+                // they must be looked up independently, some versions only prefix push
                 final MethodType tryOfType = MethodType.methodType(writerClass, VertexConsumer.class);
                 final MethodType pushType = MethodType.methodType(void.class, MemoryStack.class, long.class, int.class, formatField.getType());
                 MethodHandle tryOfRaw;
-                MethodHandle pushRaw;
                 try {
                     tryOfRaw = lookup.findStatic(writerClass, "sodium$tryOf", tryOfType);
-                    pushRaw = lookup.findVirtual(writerClass, "sodium$push", pushType);
                 } catch (NoSuchMethodException e) {
                     tryOfRaw = lookup.findStatic(writerClass, "tryOf", tryOfType);
+                }
+                MethodHandle pushRaw;
+                try {
+                    pushRaw = lookup.findVirtual(writerClass, "sodium$push", pushType);
+                } catch (NoSuchMethodException e) {
                     pushRaw = lookup.findVirtual(writerClass, "push", pushType);
                 }
                 tryOf = tryOfRaw.asType(MethodType.methodType(Object.class, VertexConsumer.class));
