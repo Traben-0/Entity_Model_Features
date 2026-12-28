@@ -1,4 +1,17 @@
 {
+  "entity_model_features.config.parrot_shoulder_animate": "Les perroquets sur l'épaule suivent les animations du joueur",
+  "entity_model_features.config.parrot_shoulder_animate.tooltip": "Fait automatiquement suivre la position des perroquets sur l'épaule selon la position animée par défaut du joueur ; cela n'équivaut pas aux points d'attache 'parrot_left' et 'parrot_right' car ceux-ci ne pivotent pas.",
+  "entity_model_features.config.sulfur_cube_block": "Animation par défaut du bloc de cube de soufre",
+  "entity_model_features.config.sulfur_cube_block.tooltip": "Fait automatiquement animer par défaut les blocs internes du cube de soufre ; cela équivaut à avoir un point d'attache 'sulfur_cube_block' dans la partie 'cube' du modèle avec un décalage de 0,0,0.",
+  "entity_model_features.config.logASM": "Journaliser l'état des calculs compilés",
+  "entity_model_features.config.asmmaths.logASM": "Génère beaucoup de messages dans les journaux (logs) ; vous n'en avez probablement pas besoin à moins que le développeur ne vous ait demandé de fournir un journal avec cette option.",
+  "entity_model_features.config.asmmaths": "Calculs d'animation compilés",
+  "entity_model_features.config.asmmaths.tooltip": "Vous voudrez presque toujours laisser cette option ACTIVÉE.\nLorsqu'elle est désactivée, le système d'animation utilise un arbre d'expressions plus coûteux en ressources, ce qui peut être plus utile pour le débogage.",
+  "entity_model_features.config.allowed_cem" : "Modèles autorisés",
+  "entity_model_features.config.allowed_cem.tooltip" : "Détermine les modèles avec lesquels EMF tentera d'interagir. Remarque : ce n'est pas parfait, certains mods utilisent simplement les identifiants de l'espace de noms Vanilla et EMF ne peut pas y faire grand-chose",
+  "entity_model_features.config.allowed_cem.all" : "Tous",
+  "entity_model_features.config.allowed_cem.known_only" : "Connus uniquement (Principalement Vanilla / OptiFine)",
+  "entity_model_features.config.allowed_cem.unknown_only" : "Inconnus uniquement (Principalement moddés)",
   "entity_model_features.config.armor_hack": "L’armure copie les animations personnalisées",
   "entity_model_features.config.armor_hack.tooltip": "En 1.21.9+ l’armure ne copie plus naturellement les animations personnalisées du modèle de base, cette option reproduit l’ancien comportement.",
 
@@ -6,6 +19,8 @@
   "entity_model_features.config.animate_once.tooltip": "Activé par défaut\nce paramètre fait que les modèles d’entité ne s’animent qu’une seule fois par entité rendue\nce sera tout à fait normal en jeu, cependant les créatures visibles dans\n les écrans d’inventaire peuvent clignoter étrangement\n surtout si cela représente une vraie créature que vous voyez déjà dans le monde",
 
   "entity_model_features.config.debug": "Débogage",
+  "entity_model_features.config.export_rotations": "Exporter les rotations",
+  "entity_model_features.config.export_rotations.tooltip": "Les modèles jem exportés ne doivent pas inclure les valeurs de rotation car ils les hériteront des parties vanilla\nCependant, certains éditeurs de modèles peuvent préférer inclure ces valeurs\nCette option les inclura dans les fichiers jem exportés",
   "entity_model_features.config.optifine_fallback_properties": "Utiliser les .properties de secours",
   "entity_model_features.config.optifine_fallback_properties.tooltip": "Si activé, EMF essaiera de charger un fichier .properties de secours si le fichier normal ne peut pas être trouvé\nPar ex. pig_baby.jem utilisera pig.properties si pig_baby.properties n’existe pas.\nOptiFine ne fonctionne qu’avec ces fichiers de secours et n’autorise en fait pas l’exemple par modèle comme pig_baby.properties",
 
@@ -38,7 +53,7 @@
   "entity_model_features.config.ebe_config_modify.tooltip": "Si activé, cela permet à EMF de modifier la configuration du mod EBE\npour désactiver EBE pour certains blocs-entités si ce\nbloc-entité a effectivement un modèle EMF personnalisé chargé.\nEMF ne peut pas réactiver automatiquement ces paramètres ensuite,\n vous devrez le faire manuellement si vous le souhaitez.",
 
   "entity_model_features.config.force_models": "Tenter d’empêcher le remplacement des modèles EMF",
-  "entity_model_features.config.force_models.tooltip": "Tentera de forcer les renduers d’entités à utiliser les modèles définis par EMF\n ceci peut remplacer les modèles vanilla modifiés par d’autres mods\n cela ne fonctionnera pas avec tous les mods",
+  "entity_model_features.config.force_models.tooltip": "Tentera de forcer les moteurs de rendu d’entités à utiliser les modèles définis par EMF\n ceci peut remplacer les modèles vanilla modifiés par d’autres mods\n cela ne fonctionnera pas avec tous les mods",
 
   "entity_model_features.config.function_explanation.abs": "abs(x)\nObtenir la valeur absolue d’un nombre. Rend les nombres négatifs positifs",
   "entity_model_features.config.function_explanation.acos": "acos(x)\nObtenir l’arc cosinus de x",
@@ -50,7 +65,7 @@
   "entity_model_features.config.function_explanation.clamp": "clamp(x, min, max)\nLimiter un nombre pour qu’il soit entre min et max",
   "entity_model_features.config.function_explanation.cos": "cos(x)\nObtenir le cosinus de x",
 
-  "entity_model_features.config.function_explanation.nbt": "nbt(x,y)\nFonction booléenne qui renvoie vrai si l’entité possède la balise NBT x correspondant à la requête y.\nx est équivalent à ce qui vient après « nbt.<n>. » dans la propriété aléatoire NBT.\ny est équivalent à ce qui vient après le « = » dans la propriété aléatoire NBT.\nPar ex. « nbt.1.SleepingX=exists:true » dans la propriété NBT deviendra « nbt(SleepingX,exists:true) dans la fonction d’animation ».",
+  "entity_model_features.config.function_explanation.nbt": "nbt(x,y)\nFonction booléenne qui renvoie vrai si l’entité possède la balise NBT x correspondant à la requête y.\nx est équivalent à ce qui vient après \"nbt.<n>.\" dans la propriété aléatoire NBT.\ny est équivalent à ce qui vient après le \"=\" dans la propriété aléatoire NBT.\nPar ex. \"nbt.1.SleepingX=exists:true\" dans la propriété NBT deviendra \"nbt(SleepingX,exists:true)\" dans la fonction d’animation.",
 
   "entity_model_features.config.function_explanation.cubicbezier": "cubicbezier(k, x, y, z, w)\nInterpoler entre x et y avec une spline de Bézier cubique utilisant les points de contrôle z et w",
   "entity_model_features.config.function_explanation.degdiff": "degdiff(x, y)\nRenvoie la plus petite différence angulaire en degrés entre deux valeurs x et y",
@@ -167,7 +182,7 @@
   "entity_model_features.config.render.lines_texture_flash": "Fil de fer clignotant sur la texture",
   "entity_model_features.config.render.none": "Désactivé",
   "entity_model_features.config.render.normal": "Normal",
-  "entity_model_features.config.render.tooltip": "Modifie la façon dont les parties de modèle personnalisées sont rendues, cela n’affecte pas les parties vanilla.\nNormal = rendu normal\nClignoter en vert = les parties personnalisées clignotent en vert\nOutlines = les contours des parties du modèle sont rendus\nDésactivé = les parties de modèle personnalisées ne sont pas rendues",
+  "entity_model_features.config.render.tooltip": "Modifie la façon dont les parties de modèle personnalisées sont rendues, cela n’affecte pas les parties vanilla.\nNormal = rendu normal\nClignoter en vert = les parties personnalisées clignotent en vert\nContours = les contours des parties du modèle sont rendus\nDésactivé = les parties de modèle personnalisées ne sont pas rendues",
 
   "entity_model_features.config.substitute_vanilla": "Remplacer les parties manquantes par le vanilla",
   "entity_model_features.config.substitute_vanilla.tooltip": "EMF essaiera de remplacer toute partie manquante dans le fichier\n .jem du modèle par son équivalent vanilla",
@@ -333,5 +348,7 @@
   "entity_model_features.config.double_chest_fix.tooltip": "Comme le modèle de coffre double, « chest_large.jem », doit être séparé en 2 moitiés dans le code\ncela peut provoquer un spam excessif dans les logs à propos des moitiés gauche/droite manquantes.\nCette option corrige cela si elle est activée et corrige aussi en partie les animations se référant au côté opposé du coffre.\nIl est toujours fortement recommandé de garder les animations des moitiés gauche et droite séparées.\nC’est une option car d’autres mods affectant les modèles de coffres peuvent potentiellement avoir des problèmes avec ça.",
 
   "entity_model_features.config.iris_shadow_skip": "Ignorer l’animation pendant le passage d’ombre Iris",
-  "entity_model_features.config.iris_shadow_skip.tooltip": "Cela fera que le modèle d’entité ne s’animera pas deux fois\nà chaque image pour le rendu normal et le passage d’ombre d’Iris\ncela devrait toujours être activé et n’est présent qu’au cas où\nde futurs changements de l’API Iris casseraient ce comportement"
+  "entity_model_features.config.iris_shadow_skip.tooltip": "Cela fera que le modèle d’entité ne s’animera pas deux fois\nà chaque image pour le rendu normal et le passage d’ombre d’Iris\ncela devrait toujours être activé et n’est présent qu’au cas où\nde futurs changements de l’API Iris casseraient ce comportement",
+  "entity_model_features.config.sodium_vertex_writer": "Écriture rapide des sommets Sodium",
+  "entity_model_features.config.sodium_vertex_writer.tooltip": "Écrit les cubes des modèles personnalisés directement dans les tampons de sommets de Sodium\nce qui est plus rapide que la méthode vanilla qu'EMF doit utiliser autrement.\nN'a d'effet que si Sodium (ou Embeddium en 1.20.1) est installé.\nToujours ignoré lors du rechargement des ressources.\nLa propriété système JVM 'emf.sodiumVertexWriter' remplace ce paramètre si elle est définie."
 }
