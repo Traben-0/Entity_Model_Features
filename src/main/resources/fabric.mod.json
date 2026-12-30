@@ -3,7 +3,7 @@
   "id": "entity_model_features",
   "version": "${version}",
   "name": "Entity Model Features",
-  "description": "This is an expansion of the ETF mod, it adds support for OptiFine format Custom Entity Model (CEM) resource packs.\nWhile still allowing you to disable this to use a different model mod :)",
+  "description": "This is an expansion of the ETF mod, it adds support for OptiFine format Custom Entity Model (CEM) resource packs.\\nWhile still allowing you to disable this to use a different model mod :)",
   "authors": [
     {
       "name": "Traben",
